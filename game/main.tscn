@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://tracks/test_pad/test_pad.tscn" id="1_pad"]
+[ext_resource type="PackedScene" path="res://vehicle/car.tscn" id="2_car"]
+
+[node name="Main" type="Node3D"]
+
+[node name="TestPad" parent="." instance=ExtResource("1_pad")]
+
+[node name="Car" parent="." instance=ExtResource("2_car")]
+position = Vector3(0, 1, 0)
+
+[node name="TempCamera" type="Camera3D" parent="."]
+position = Vector3(7, 3.5, 7)
+rotation_degrees = Vector3(-17, 45, 0)
+current = true
+fov = 60.0

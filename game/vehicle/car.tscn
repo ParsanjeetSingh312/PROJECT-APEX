@@ -1,0 +1,128 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://vehicle/car.gd" id="1_car"]
+
+[sub_resource type="BoxShape3D" id="BodyShape_1"]
+size = Vector3(2, 0.72, 5.5)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Black"]
+albedo_color = Color(0.03, 0.035, 0.045, 1)
+metallic = 0.3
+roughness = 0.25
+clearcoat_enabled = true
+
+[sub_resource type="StandardMaterial3D" id="Mat_Turquoise"]
+albedo_color = Color(0, 0.82, 0.78, 1)
+roughness = 0.3
+
+[sub_resource type="StandardMaterial3D" id="Mat_Silver"]
+albedo_color = Color(0.75, 0.77, 0.8, 1)
+metallic = 1.0
+roughness = 0.3
+
+[sub_resource type="StandardMaterial3D" id="Mat_Tyre"]
+albedo_color = Color(0.06, 0.06, 0.06, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_Chassis"]
+material = SubResource("Mat_Black")
+size = Vector3(0.9, 0.4, 3.9)
+
+[sub_resource type="BoxMesh" id="Mesh_Sidepods"]
+material = SubResource("Mat_Black")
+size = Vector3(1.6, 0.35, 1.6)
+
+[sub_resource type="BoxMesh" id="Mesh_Nose"]
+material = SubResource("Mat_Black")
+size = Vector3(0.35, 0.22, 0.9)
+
+[sub_resource type="BoxMesh" id="Mesh_FrontWing"]
+material = SubResource("Mat_Turquoise")
+size = Vector3(1.9, 0.05, 0.4)
+
+[sub_resource type="BoxMesh" id="Mesh_RearWing"]
+material = SubResource("Mat_Turquoise")
+size = Vector3(1, 0.04, 0.3)
+
+[sub_resource type="BoxMesh" id="Mesh_RearStrut"]
+material = SubResource("Mat_Black")
+size = Vector3(0.08, 0.5, 0.1)
+
+[sub_resource type="BoxMesh" id="Mesh_Airbox"]
+material = SubResource("Mat_Silver")
+size = Vector3(0.35, 0.4, 0.8)
+
+[sub_resource type="CylinderMesh" id="Mesh_FrontTyre"]
+material = SubResource("Mat_Tyre")
+top_radius = 0.36
+bottom_radius = 0.36
+height = 0.3
+
+[sub_resource type="CylinderMesh" id="Mesh_RearTyre"]
+material = SubResource("Mat_Tyre")
+top_radius = 0.36
+bottom_radius = 0.36
+height = 0.4
+
+[node name="Car" type="RigidBody3D"]
+collision_layer = 2
+collision_mask = 3
+mass = 800.0
+center_of_mass_mode = 1
+center_of_mass = Vector3(0, 0.28, 0.18)
+continuous_cd = true
+script = ExtResource("1_car")
+
+[node name="BodyShape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.36, 0)
+shape = SubResource("BodyShape_1")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Chassis" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.4, 0.25)
+mesh = SubResource("Mesh_Chassis")
+
+[node name="Sidepods" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.38, 0.5)
+mesh = SubResource("Mesh_Sidepods")
+
+[node name="Nose" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.32, -2.3)
+mesh = SubResource("Mesh_Nose")
+
+[node name="FrontWing" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.12, -2.65)
+mesh = SubResource("Mesh_FrontWing")
+
+[node name="RearWing" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.95, 2.45)
+mesh = SubResource("Mesh_RearWing")
+
+[node name="RearStrut" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.7, 2.4)
+mesh = SubResource("Mesh_RearStrut")
+
+[node name="Airbox" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.75, 0.55)
+mesh = SubResource("Mesh_Airbox")
+
+[node name="WheelFL" type="MeshInstance3D" parent="Visual"]
+position = Vector3(-0.8, 0.36, -1.8)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("Mesh_FrontTyre")
+
+[node name="WheelFR" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0.8, 0.36, -1.8)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("Mesh_FrontTyre")
+
+[node name="WheelRL" type="MeshInstance3D" parent="Visual"]
+position = Vector3(-0.8, 0.36, 1.8)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("Mesh_RearTyre")
+
+[node name="WheelRR" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0.8, 0.36, 1.8)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("Mesh_RearTyre")
