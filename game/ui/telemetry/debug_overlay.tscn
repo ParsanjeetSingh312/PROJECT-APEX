@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/telemetry/debug_overlay.gd" id="1_overlay"]
+
+[sub_resource type="StyleBoxFlat" id="PanelStyle_1"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.02, 0.03, 0.05, 0.75)
+border_width_left = 3
+border_color = Color(0, 0.85, 0.8, 1)
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+
+[node name="DebugOverlay" type="CanvasLayer"]
+script = ExtResource("1_overlay")
+
+[node name="Panel" type="PanelContainer" parent="."]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 316.0
+offset_bottom = 192.0
+theme_override_styles/panel = SubResource("PanelStyle_1")
+
+[node name="Readout" type="Label" parent="Panel"]
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(0.92, 0.97, 0.97, 1)
+theme_override_font_sizes/font_size = 16
+text = "SPEED   0 km/h"

@@ -2,6 +2,8 @@
 
 [ext_resource type="PackedScene" path="res://tracks/test_pad/test_pad.tscn" id="1_pad"]
 [ext_resource type="PackedScene" path="res://vehicle/car.tscn" id="2_car"]
+[ext_resource type="Script" path="res://camera/chase_camera.gd" id="3_cam"]
+[ext_resource type="PackedScene" path="res://ui/telemetry/debug_overlay.tscn" id="4_overlay"]
 
 [node name="Main" type="Node3D"]
 
@@ -10,8 +12,12 @@
 [node name="Car" parent="." instance=ExtResource("2_car")]
 position = Vector3(0, 1, 0)
 
-[node name="TempCamera" type="Camera3D" parent="."]
-position = Vector3(7, 3.5, 7)
-rotation_degrees = Vector3(-17, 45, 0)
+[node name="ChaseCamera" type="Camera3D" parent="." node_paths=PackedStringArray("target")]
+physics_interpolation_mode = 2
 current = true
-fov = 60.0
+fov = 70.0
+script = ExtResource("3_cam")
+target = NodePath("../Car")
+
+[node name="DebugOverlay" parent="." node_paths=PackedStringArray("car") instance=ExtResource("4_overlay")]
+car = NodePath("../Car")

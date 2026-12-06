@@ -85,9 +85,9 @@ Phases 5–7 can overlap: the Art & Audio person models the car and records soun
 - **Git LFS:** stores big files (models, sounds, textures) outside normal Git so the repo stays fast.
 
 **Tasks**
-- [ ] **P0.1** Install Godot 4.7.x (the standard build, not .NET), Git with Git LFS, VS Code and Blender. See [Tools](TOOLS.md).
-- [ ] **P0.2** Create a **private** GitHub repo; both of you clone it and run `git lfs install`; commit the `ProjectApex` folder.
-- [ ] **P0.3** In Godot, create the project inside `ProjectApex/game/` with the **Forward+** renderer. Check that *Project Settings → Physics → 3D → Physics Engine* is **Jolt Physics** and set *Physics Ticks Per Second* to 240.
+- [x] **P0.1** Install Godot 4.7.x (the standard build, not .NET), Git with Git LFS, VS Code and Blender. See [Tools](TOOLS.md).
+- [x] **P0.2** Create a **private** GitHub repo; both of you clone it and run `git lfs install`; commit the `ProjectApex` folder.
+- [x] **P0.3** In Godot, create the project inside `ProjectApex/game/` with the **Forward+** renderer. Check that *Project Settings → Physics → 3D → Physics Engine* is **Jolt Physics** and set *Physics Ticks Per Second* to 240.
 - [ ] **P0.4** Godot tour: build a "hello 3D" scene with a floor, a cube, a sun (`DirectionalLight3D`), a `WorldEnvironment` and a camera. Run it.
 - [ ] **P0.5** First script: spin the cube using `delta` and show the FPS on screen. *Exercise:* move the cube with the arrow keys using an Input Map action.
 - [ ] **P0.6** Team workflow: one branch per task, pull before you start, and only one person edits a given `.tscn` at a time. Cause a merge conflict on purpose and fix it together.
@@ -113,12 +113,12 @@ Phases 5–7 can overlap: the Art & Audio person models the car and records soun
 - **Greybox:** ugly placeholder shapes used to test how something *feels* before making art.
 
 **Tasks**
-- [ ] **P1.1** Car scene: a `RigidBody3D` root named `Car` with a box collider and box mesh, mass 800 kg. Drop it and watch gravity.
-- [ ] **P1.2** Input actions: `throttle`, `brake`, `steer_left`, `steer_right`, `shift_up`, `shift_down`, `camera_next`, `look_back`, `reset_car`, bound to both keyboard and gamepad.
-- [ ] **P1.3** "Cheat" driving: push the car forward with a force, slow it with a brake force, turn it with torque. Notice how *wrong* it feels; that is the lesson for why we need tires.
-- [ ] **P1.4** A simple follow camera that smoothly trails the car.
-- [ ] **P1.5** Debug overlay: speed (km/h), FPS, physics tick rate.
-- [ ] **P1.6** Reset the car to the start with the R key.
+- [x] **P1.1** Car scene: a `RigidBody3D` root named `Car` with a box collider and box mesh, mass 800 kg. Drop it and watch gravity.
+- [x] **P1.2** Input actions: `throttle`, `brake`, `steer_left`, `steer_right`, `shift_up`, `shift_down`, `camera_next`, `look_back`, `reset_car`, bound to both keyboard and gamepad.
+- [x] **P1.3** "Cheat" driving: push the car forward with a force, slow it with a brake force, turn it with torque. Notice how *wrong* it feels; that is the lesson for why we need tires.
+- [x] **P1.4** A simple follow camera that smoothly trails the car.
+- [x] **P1.5** Debug overlay: speed (km/h), FPS, physics tick rate.
+- [x] **P1.6** Reset the car to the start with the R key.
 
 **Repos:** Jolt ✅. **Skills:** `godot-physics`, `physics-tuning`, `input-systems`, `camera-systems`.
 **Done when:** you can drive a box on a gamepad, reach 300 km/h and reset it.
