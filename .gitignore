@@ -1,0 +1,31 @@
+# Godot: editor cache and imported data (regenerated automatically)
+game/.godot/
+game/android/
+
+# Export output
+builds/
+exports/
+*.pck
+
+# C++ GDExtension build output (Phase 10)
+native/build/
+*.os
+*.obj
+*.o
+*.lib
+*.exp
+*.pdb
+*.ilk
+.sconsign.dblite
+
+# Blender autosave backups
+*.blend1
+*.blend2
+*.blend@
+
+# Editors and OS clutter
+.vs/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
