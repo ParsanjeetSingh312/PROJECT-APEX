@@ -32,6 +32,17 @@ size = Vector2(4000, 4000)
 [sub_resource type="BoxShape3D" id="FloorShape_1"]
 size = Vector3(4000, 2, 4000)
 
+[sub_resource type="StandardMaterial3D" id="WallMat_1"]
+albedo_color = Color(0.58, 0.58, 0.56, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="WallMesh_1"]
+material = SubResource("WallMat_1")
+size = Vector3(500, 1.2, 0.6)
+
+[sub_resource type="BoxShape3D" id="WallShape_1"]
+size = Vector3(500, 1.2, 0.6)
+
 [node name="TestPad" type="Node3D"]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
@@ -77,3 +88,74 @@ position = Vector3(-4, 0, -80)
 
 [node name="Cone8" parent="Cones" instance=ExtResource("2_cone")]
 position = Vector3(4, 0, -80)
+
+[node name="Corner" type="Node3D" parent="."]
+
+[node name="Inner1" parent="Corner" instance=ExtResource("2_cone")]
+position = Vector3(6.00, 0, -300.00)
+
+[node name="Inner2" parent="Corner" instance=ExtResource("2_cone")]
+position = Vector3(8.19, 0, -325.01)
+
+[node name="Inner3" parent="Corner" instance=ExtResource("2_cone")]
+position = Vector3(14.68, 0, -349.25)
+
+[node name="Inner4" parent="Corner" instance=ExtResource("2_cone")]
+position = Vector3(25.29, 0, -372.00)
+
+[node name="Inner5" parent="Corner" instance=ExtResource("2_cone")]
+position = Vector3(39.69, 0, -392.56)
+
+[node name="Inner6" parent="Corner" instance=ExtResource("2_cone")]
+position = Vector3(57.44, 0, -410.31)
+
+[node name="Inner7" parent="Corner" instance=ExtResource("2_cone")]
+position = Vector3(78.00, 0, -424.71)
+
+[node name="Inner8" parent="Corner" instance=ExtResource("2_cone")]
+position = Vector3(100.75, 0, -435.32)
+
+[node name="Inner9" parent="Corner" instance=ExtResource("2_cone")]
+position = Vector3(124.99, 0, -441.81)
+
+[node name="Inner10" parent="Corner" instance=ExtResource("2_cone")]
+position = Vector3(150.00, 0, -444.00)
+
+[node name="Outer1" parent="Corner" instance=ExtResource("2_cone")]
+position = Vector3(-6.00, 0, -300.00)
+
+[node name="Outer2" parent="Corner" instance=ExtResource("2_cone")]
+position = Vector3(-3.63, 0, -327.09)
+
+[node name="Outer3" parent="Corner" instance=ExtResource("2_cone")]
+position = Vector3(3.41, 0, -353.36)
+
+[node name="Outer4" parent="Corner" instance=ExtResource("2_cone")]
+position = Vector3(14.90, 0, -378.00)
+
+[node name="Outer5" parent="Corner" instance=ExtResource("2_cone")]
+position = Vector3(30.50, 0, -400.27)
+
+[node name="Outer6" parent="Corner" instance=ExtResource("2_cone")]
+position = Vector3(49.73, 0, -419.50)
+
+[node name="Outer7" parent="Corner" instance=ExtResource("2_cone")]
+position = Vector3(72.00, 0, -435.10)
+
+[node name="Outer8" parent="Corner" instance=ExtResource("2_cone")]
+position = Vector3(96.64, 0, -446.59)
+
+[node name="Outer9" parent="Corner" instance=ExtResource("2_cone")]
+position = Vector3(122.91, 0, -453.63)
+
+[node name="Outer10" parent="Corner" instance=ExtResource("2_cone")]
+position = Vector3(150.00, 0, -456.00)
+
+[node name="Wall" type="StaticBody3D" parent="."]
+position = Vector3(100, 0.6, -600)
+
+[node name="Mesh" type="MeshInstance3D" parent="Wall"]
+mesh = SubResource("WallMesh_1")
+
+[node name="Shape" type="CollisionShape3D" parent="Wall"]
+shape = SubResource("WallShape_1")

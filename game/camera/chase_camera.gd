@@ -23,14 +23,13 @@ extends Camera3D
 @export var fov_gain_at_top_speed := 12.0
 
 @export_group("Braking impact")
-## Camera lurches towards the car by this much per g of braking (m), like your head
-## being thrown forward.
+## Camera lurches towards the car by this much per g of braking above 1 g (m), like your
+## head being thrown forward. Gentle braking (under 1 g) doesn't move the camera at all.
 @export var lurch_per_g := 0.35
-## Field of view narrows by this much per g of braking (degrees): a "tunnel" punch.
+## Field of view narrows by this much per g of braking above 1 g (degrees): a "tunnel" punch.
 @export var fov_punch_per_g := 1.5
-## Shake starts above this much braking (g); max shake offset (m).
-@export var shake_threshold_g := 2.5
-@export var max_shake := 0.06
+## Strongest camera shake (m), reached during a full brake jolt (see Car.jolt).
+@export var max_shake := 0.08
 
 var _shake_time := 0.0
 
@@ -55,21 +54,22 @@ func _process(delta: float) -> void:
 	# unlike a fixed fraction such as lerp(a, b, 0.1).
 	var t := 1.0 - exp(-follow_speed * delta)
 
-	# Braking impact: move the target point towards the car while decelerating.
-	var braking_g := maxf(-target.longitudinal_g, 0.0)
+	# Braking impact: move the target point towards the car while braking hard.
+	var hard_braking := maxf(-target.longitudinal_g - 1.0, 0.0)
 	var to_car := (_look_target() - desired.origin).normalized()
-	var goal := desired.origin + to_car * braking_g * lurch_per_g
+	var goal := desired.origin + to_car * hard_braking * lurch_per_g
 	global_position = global_position.lerp(goal, t)
 
-	# Shake: a little random wobble that grows with braking above the threshold.
+	# Shake: only while the car is jolting (the brake was stamped on), never otherwise.
+	# Squared, like the car's shudder, so small jolts stay subtle.
 	_shake_time += delta
-	var shake := clampf((braking_g - shake_threshold_g) / 2.0, 0.0, 1.0) * max_shake
+	var shake := target.jolt * target.jolt * max_shake
 	var wobble := Vector3(sin(_shake_time * 53.0), sin(_shake_time * 71.0 + 1.3), 0.0) * shake
 	look_at(_look_target() + wobble, Vector3.UP)
 
 	# Wider field of view at speed makes speed FEEL faster; braking punches it narrower.
 	var speed_ratio := clampf(target.get_speed_kmh() / 340.0, 0.0, 1.0)
-	var wanted_fov := base_fov + fov_gain_at_top_speed * speed_ratio - braking_g * fov_punch_per_g
+	var wanted_fov := base_fov + fov_gain_at_top_speed * speed_ratio - hard_braking * fov_punch_per_g
 	fov = lerpf(fov, wanted_fov, t)
 
 

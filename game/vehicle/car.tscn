@@ -75,6 +75,7 @@ physics_material_override = SubResource("NoFriction_1")
 center_of_mass_mode = 1
 center_of_mass = Vector3(0, 0.28, 0.18)
 continuous_cd = true
+linear_damp_mode = 1
 script = ExtResource("1_car")
 
 [node name="BodyShape" type="CollisionShape3D" parent="."]

@@ -19,8 +19,8 @@ script = ExtResource("1_overlay")
 [node name="Panel" type="PanelContainer" parent="."]
 offset_left = 16.0
 offset_top = 16.0
-offset_right = 316.0
-offset_bottom = 192.0
+offset_right = 336.0
+offset_bottom = 262.0
 theme_override_styles/panel = SubResource("PanelStyle_1")
 
 [node name="Readout" type="Label" parent="Panel"]

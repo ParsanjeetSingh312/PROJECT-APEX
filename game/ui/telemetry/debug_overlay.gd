@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Top-left debug readout: speed, inputs, FPS and physics rate.
+## Top-left debug readout: speed, inputs, jolt, grip use, slip, FPS and physics rate.
 ##
 ## A CanvasLayer draws 2D on top of the 3D world, so the text never hides behind
 ## the car. This is a developer tool, not the real HUD (that's Phase 8).
@@ -20,6 +20,10 @@ func _process(_delta: float) -> void:
 		"BRAKE    %s" % _bar(car.brake_input),
 		"STEER   %+.2f" % car.steer_input,
 		"G-FORCE %+.1f g  (- = braking)" % car.longitudinal_g,
+		"JOLT     %s" % _bar(car.jolt),
+		"GRIP USE brake %3d%%  turn %3d%%" % [
+			roundi(car.grip_used_braking * 100.0), roundi(car.grip_used_cornering * 100.0)],
+		"SLIP    %+5.1f deg %s" % [car.slip_angle_deg, "SKID!" if absf(car.slip_angle_deg) > 8.0 else ""],
 		"FPS %d   PHYSICS %d Hz" % [Engine.get_frames_per_second(), Engine.physics_ticks_per_second],
 		"R / View button = reset",
 	])
