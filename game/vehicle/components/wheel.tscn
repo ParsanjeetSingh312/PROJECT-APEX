@@ -1,0 +1,109 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://vehicle/components/wheel.gd" id="1_wheel"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_Tyre"]
+albedo_color = Color(0.06, 0.06, 0.06, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_Rim"]
+albedo_color = Color(0.75, 0.77, 0.8, 1)
+metallic = 1.0
+roughness = 0.3
+
+[sub_resource type="StandardMaterial3D" id="Mat_Tread"]
+albedo_color = Color(0.32, 0.32, 0.33, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="Mesh_Tyre"]
+material = SubResource("Mat_Tyre")
+top_radius = 0.36
+bottom_radius = 0.36
+height = 0.3
+
+[sub_resource type="BoxMesh" id="Mesh_Spoke"]
+material = SubResource("Mat_Rim")
+size = Vector3(0.01, 0.5, 0.06)
+
+[sub_resource type="BoxMesh" id="Mesh_Tread"]
+material = SubResource("Mat_Tread")
+size = Vector3(1, 0.025, 0.07)
+
+[sub_resource type="Gradient" id="Grad_SmokeShape"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="Tex_SmokeShape"]
+gradient = SubResource("Grad_SmokeShape")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Smoke"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("Tex_SmokeShape")
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="Mesh_Smoke"]
+material = SubResource("Mat_Smoke")
+
+[sub_resource type="Gradient" id="Grad_SmokeFade"]
+offsets = PackedFloat32Array(0, 0.15, 1)
+colors = PackedColorArray(0.92, 0.92, 0.93, 0, 0.88, 0.88, 0.9, 0.55, 0.85, 0.85, 0.87, 0)
+
+[sub_resource type="GradientTexture1D" id="Tex_SmokeFade"]
+gradient = SubResource("Grad_SmokeFade")
+
+[sub_resource type="Curve" id="Curve_SmokeGrow"]
+_data = [Vector2(0, 0.35), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="Tex_SmokeGrow"]
+curve = SubResource("Curve_SmokeGrow")
+
+[sub_resource type="ParticleProcessMaterial" id="Process_Smoke"]
+direction = Vector3(0, 1, 0)
+spread = 70.0
+initial_velocity_min = 0.6
+initial_velocity_max = 1.8
+gravity = Vector3(0, 0.5, 0)
+damping_min = 1.5
+damping_max = 2.5
+scale_min = 0.8
+scale_max = 1.6
+scale_curve = SubResource("Tex_SmokeGrow")
+color_ramp = SubResource("Tex_SmokeFade")
+
+[node name="Wheel" type="Node3D"]
+script = ExtResource("1_wheel")
+
+[node name="Steer" type="Node3D" parent="."]
+position = Vector3(0, -0.235, 0)
+
+[node name="Spin" type="Node3D" parent="Steer"]
+
+[node name="Tyre" type="MeshInstance3D" parent="Steer/Spin"]
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("Mesh_Tyre")
+
+[node name="Marker1" type="MeshInstance3D" parent="Steer/Spin"]
+mesh = SubResource("Mesh_Spoke")
+
+[node name="Marker2" type="MeshInstance3D" parent="Steer/Spin"]
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("Mesh_Spoke")
+
+[node name="Tread" type="MeshInstance3D" parent="Steer/Spin"]
+position = Vector3(0, 0.365, 0)
+mesh = SubResource("Mesh_Tread")
+
+[node name="Smoke" type="GPUParticles3D" parent="Steer"]
+emitting = false
+amount = 40
+lifetime = 1.6
+local_coords = false
+visibility_aabb = AABB(-40, -4, -40, 80, 12, 80)
+process_material = SubResource("Process_Smoke")
+draw_pass_1 = SubResource("Mesh_Smoke")

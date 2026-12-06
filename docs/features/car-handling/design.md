@@ -1,6 +1,6 @@
 # Car handling
 
-**Status:** designed · **Updated:** 2026-12-06 · [GDD](../../GDD.md)
+**Status:** in progress · **Updated:** 2026-12-06 · [GDD](../../GDD.md)
 
 How the car moves: a rigid body that rests on four raycast wheels. Each wheel has a spring, a damper and a tire model, and the car also gets an engine, a gearbox, brakes and aerodynamics. Every number has a real physical meaning, so tuning feels like engineering rather than guessing. It serves **Believable, not punishing** and **Speed you can feel**. The player should feel the car get *stickier* as speed rises (downforce), feel the front bite when they brake into a corner (weight transfer), and catch a slide they caused.
 
@@ -65,8 +65,9 @@ How the car moves: a rigid body that rests on four raycast wheels. Each wheel ha
 
 ## Open questions
 - [ASSUMPTION] 240 Hz tick: measure the cost with 20 cars in Phase 9.
-- Tire load sensitivity (grip per kg falls as load rises) is left out of v1. Add it if high-speed grip feels too strong.
+- Brake force is still asked for by speed (300 → 75 km/h in about 3 s, the player's choice) rather than a fixed brake torque; revisit with P2.7 lock-ups and ABS.
 
 ## History
 - 2026-12-06: designed. First proposal, with every number open to tuning.
 - 2026-12-06: car era settled as 2022+ ground-effect with V6 turbo hybrid (D-006). The existing numbers already fit, so nothing changed.
+- 2026-12-06: first Phase 2 build (P2.1, P2.3–P2.5): raycast springs and dampers, per-tyre Magic Formula with combined slip, traction control, downforce split by aero balance. Added after playtests showed a skid that only rotated: tyre load sensitivity 0.08 per 2 500 N, rear tyres 1.05 × grip and 1.2 × stiffness, anti-roll bars 75 000 / 25 000 N/m, aero balance moving forward 0.8 % per mm of nose dive (max 10 points), 1 800 N rear engine braking on lift-off, gravel 0.3 × load drag, impacts counted above 8 g while the body touches something (estimated with a 50 ms pulse).

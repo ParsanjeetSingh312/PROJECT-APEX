@@ -28,7 +28,7 @@ extends Camera3D
 @export var lurch_per_g := 0.35
 ## Field of view narrows by this much per g of braking above 1 g (degrees): a "tunnel" punch.
 @export var fov_punch_per_g := 1.5
-## Strongest camera shake (m), reached during a full brake jolt (see Car.jolt).
+## Strongest camera shake (m), reached at full Car.shake (stamp, skid or crash).
 @export var max_shake := 0.08
 
 var _shake_time := 0.0
@@ -60,10 +60,10 @@ func _process(delta: float) -> void:
 	var goal := desired.origin + to_car * hard_braking * lurch_per_g
 	global_position = global_position.lerp(goal, t)
 
-	# Shake: only while the car is jolting (the brake was stamped on), never otherwise.
-	# Squared, like the car's shudder, so small jolts stay subtle.
+	# Shake: only while the car is shaking (brake stamp, skidding tyres or a crash).
+	# Squared, like the car's shudder, so small shakes stay subtle.
 	_shake_time += delta
-	var shake := target.jolt * target.jolt * max_shake
+	var shake := target.shake * target.shake * max_shake
 	var wobble := Vector3(sin(_shake_time * 53.0), sin(_shake_time * 71.0 + 1.3), 0.0) * shake
 	look_at(_look_target() + wobble, Vector3.UP)
 

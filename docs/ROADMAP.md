@@ -145,11 +145,11 @@ Phases 5–7 can overlap: the Art & Audio person models the car and records soun
 - **Resource (`.tres`):** a data file. All car numbers live in one `CarSpec` file, so you tune without touching code.
 
 **Tasks**
-- [ ] **P2.1** Wheel component: a ray per corner with spring and damper forces. The car should sit and bounce like a real one.
+- [x] **P2.1** Wheel component: a ray per corner with spring and damper forces. The car should sit and bounce like a real one.
 - [ ] **P2.2** `CarSpec` resource holding every number from the design note.
-- [ ] **P2.3** Wheel rotation: wheels spin, and engine torque drives the rear wheels.
-- [ ] **P2.4** Tire model v1, **forward grip** from slip ratio. See wheelspin and lockups happen.
-- [ ] **P2.5** Tire model v2, **sideways grip** from slip angle, sharing one grip budget per tire (friction circle).
+- [x] **P2.3** Wheel rotation: wheels spin, and engine torque drives the rear wheels.
+- [x] **P2.4** Tire model v1, **forward grip** from slip ratio. See wheelspin and lockups happen.
+- [x] **P2.5** Tire model v2, **sideways grip** from slip angle, sharing one grip budget per tire (friction circle).
 - [ ] **P2.6** Engine and gearbox: torque curve, 8 gears, rev limiter, automatic and manual shifting.
 - [ ] **P2.7** Brakes with front/rear bias and lockups.
 - [ ] **P2.8** Aero: downforce and drag growing with speed squared, plus front/rear balance.

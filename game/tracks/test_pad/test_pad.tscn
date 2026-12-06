@@ -43,6 +43,21 @@ size = Vector3(500, 1.2, 0.6)
 [sub_resource type="BoxShape3D" id="WallShape_1"]
 size = Vector3(500, 1.2, 0.6)
 
+[sub_resource type="PhysicsMaterial" id="WallPhys_1"]
+friction = 0.6
+bounce = 0.05
+
+[sub_resource type="StandardMaterial3D" id="GravelMat_1"]
+albedo_color = Color(0.62, 0.55, 0.43, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="GravelMesh_1"]
+material = SubResource("GravelMat_1")
+size = Vector3(220, 0.04, 110)
+
+[sub_resource type="BoxShape3D" id="GravelShape_1"]
+size = Vector3(220, 0.04, 110)
+
 [node name="TestPad" type="Node3D"]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
@@ -153,9 +168,20 @@ position = Vector3(150.00, 0, -456.00)
 
 [node name="Wall" type="StaticBody3D" parent="."]
 position = Vector3(100, 0.6, -600)
+physics_material_override = SubResource("WallPhys_1")
 
 [node name="Mesh" type="MeshInstance3D" parent="Wall"]
 mesh = SubResource("WallMesh_1")
 
 [node name="Shape" type="CollisionShape3D" parent="Wall"]
 shape = SubResource("WallShape_1")
+
+[node name="Gravel" type="StaticBody3D" parent="."]
+position = Vector3(20, 0, -540)
+metadata/surface = "gravel"
+
+[node name="Mesh" type="MeshInstance3D" parent="Gravel"]
+mesh = SubResource("GravelMesh_1")
+
+[node name="Shape" type="CollisionShape3D" parent="Gravel"]
+shape = SubResource("GravelShape_1")

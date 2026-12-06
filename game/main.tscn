@@ -10,7 +10,7 @@
 [node name="TestPad" parent="." instance=ExtResource("1_pad")]
 
 [node name="Car" parent="." instance=ExtResource("2_car")]
-position = Vector3(0, 1, 0)
+position = Vector3(0, 0, 0)
 
 [node name="ChaseCamera" type="Camera3D" parent="." node_paths=PackedStringArray("target")]
 physics_interpolation_mode = 2

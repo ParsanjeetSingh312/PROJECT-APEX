@@ -2,9 +2,12 @@ class_name Car
 extends RigidBody3D
 ## The racing car. The player drives it now; later the AI drives the very same scene.
 ##
-## PHASE 1 = "cheat" driving: we push the whole box with forces, like a hand pushing
-## a toy. There are no wheels or tires yet. That's why it will feel a bit like a hockey
-## puck. Phase 2 replaces all of this with four raycast wheels and a real tire model.
+## PHASE 2: the car rests on four Wheel nodes (vehicle/components/wheel.gd). Each one has
+## a spring, a damper and a tyre, and pushes the car at its own corner. This script is
+## the "brain": it reads your inputs, works out how much engine and brake torque each
+## wheel gets and how much the air pushes down and holds back, then lets the wheels do
+## the rest. Pitch under braking, body roll, sliding and spinning all come out of the
+## four tyres by themselves; nothing is faked any more.
 ##
 ## The shapes you SEE (under "Visual") are separate from the shape physics USES
 ## ("BodyShape"): physics only needs a simple box, which is much faster to compute.
@@ -24,22 +27,30 @@ const FALL_RESET_HEIGHT := -20.0
 
 # Each @export below appears in the Inspector, so you can tune it without touching code.
 @export_group("Engine and brakes")
-## Most force the engine can push with (N). Stops wheelspin-like jumps at low speed.
+## Most force the engine can push with (N). Stops huge jumps at low speed.
 @export var max_drive_force := 9000.0
 ## Engine power reaching the road (W). 750 kW × 90 % drivetrain efficiency.
 ## Power = force × speed, so the faster you go, the less force the engine has left.
+## (Phase 2's next step replaces this with a real engine, gears and RPM.)
 @export var engine_power := 675000.0
-## Braking force at full brake when slow (N). 11 500 N on 800 kg is about 1.5 g.
+## Braking force asked for at full brake when slow (N). 11 500 N on 800 kg ≈ 1.5 g.
 @export var brake_force := 11500.0
-## Extra braking force per (m/s)², imitating downforce: air presses the tires harder at
-## speed, so they can brake harder. At 300 km/h: 1.2 × 83² ≈ +8 300 N. With air drag that
-## is about 3.2 g, and a full brake takes 300 → 75 km/h in about 3 seconds.
-## Phase 2 replaces this with real aerodynamics and tire grip.
+## Extra braking force asked for per (m/s)². Drivers brake hardest at the top of the
+## braking zone and ease off as the car slows; this does that for you, so a full brake
+## takes 300 → 75 km/h in about 3 seconds. The TYRES decide if they can deliver it.
 @export var brake_aero_gain := 1.2
+## Share of braking on the front wheels. 0.57 = 57 % front, 43 % rear.
+@export var brake_bias_front := 0.57
 ## Force used to reverse when you hold brake while (almost) stopped (N), about 0.75 g.
 @export var reverse_force := 6000.0
 ## Top reversing speed (km/h), from the car-handling design note.
 @export var max_reverse_kmh := 30.0
+## Traction control: never lets the engine spin the rear tyres faster than they grip.
+@export var traction_control := true
+## Off-throttle braking on the REAR wheels when you lift (N). In F1 the hybrid motor
+## recovers energy through the rear axle, so lifting mid-corner slows the rear and can
+## swing it out ("lift-off oversteer").
+@export var engine_braking_force := 1800.0
 
 @export_group("Brake pedal")
 ## A gamepad trigger is analog (0..1) by itself. A KEY is only on or off, so on keyboard
@@ -63,44 +74,80 @@ const FALL_RESET_HEIGHT := -20.0
 @export var shudder_offset := 0.025
 @export var shudder_angle_deg := 1.2
 
-@export_group("Feel")
-## How far the body tips per g of braking or acceleration (degrees). Nose dips when braking.
-@export var pitch_per_g_deg := 0.6
+@export_group("Tyres")
+## Peak grip as a multiple of the load on the tyre (μ). 1.7 = racing slick on dry asphalt.
+@export var tyre_grip := 1.7
+## Magic Formula numbers for sideways grip: B = stiffness, C = shape.
+## B 17 / C 1.4 peak at about 7° of slip angle, then fall to about 84 %.
+@export var tyre_side_b := 17.0
+@export var tyre_side_c := 1.4
+## Shape for forward/backward slip (locking and wheelspin): a locked tyre keeps ~77 %.
+@export var tyre_forward_c := 1.5
+## Below this speed (m/s) the slip maths would divide by almost zero, so we floor it.
+@export var tyre_min_speed := 1.0
+## Load sensitivity: a tyre with twice the weight on it grips LESS than twice as much.
+## 0.08 = grip coefficient drops 8 % for each extra "reference load" on the tyre.
+## It's why moving weight around (braking, cornering) costs some total grip.
+@export var tyre_load_sensitivity := 0.08
+## Load (N) at which the tyre gives exactly tyre_grip.
+@export var tyre_reference_load := 2500.0
+## F1 rear tyres are much wider (405 mm vs 305 mm): a bit more grip, and they build it
+## up at a smaller slip angle (stiffer). Both keep the rear planted.
+@export var rear_grip_factor := 1.05
+@export var rear_stiffness_factor := 1.2
 
-@export_group("Air and rolling resistance")
+@export_group("Suspension")
+## Anti-roll bars (N per m of left/right difference). A bar links the left and right
+## springs, so the body leans less. The STIFFER end of the car moves more of its weight
+## to the outside tyre in corners and loses grip first, so a stiffer FRONT bar makes the
+## car run wide (understeer, safe) instead of spinning.
+@export var anti_roll_front := 75000.0
+@export var anti_roll_rear := 25000.0
+
+@export_group("Aerodynamics")
+## Downforce = ½ × air density × speed² × this area (m²). 4.0 gives about 17 000 N at
+## 300 km/h, more than twice the car's weight: the faster you go, the more grip.
+@export var downforce_area := 4.0
+## Share of downforce on the front axle. 0.42 = 42 % front, 58 % rear.
+@export var aero_balance_front := 0.42
+## How far the downforce moves FORWARD per mm the nose dives below the rear (0.008 = 0.8 %
+## per mm). Braking pitches the car nose-down, the floor's sweet spot moves forward and the
+## rear goes light. That's why F1 cars step out on corner entry.
+@export var aero_pitch_sensitivity := 0.008
+## The most the balance can move away from aero_balance_front (0.10 = 10 points).
+## Without a limit it runs away: more dive moves downforce forward, which dives more.
+@export var aero_max_shift := 0.10
 ## Air drag = this × speed². It is ½ × air density (1.225) × drag area C·A (1.2 m²).
 @export var drag_coefficient := 0.735
 ## Rolling resistance (N): about 0.015 × weight.
 @export var rolling_resistance := 120.0
+@export var air_density := 1.225
 
-@export_group("Steering and grip")
+@export_group("Surfaces")
+## Grip of each surface compared with asphalt (from the car-handling design note).
+## A collider gets a surface by giving it the metadata "surface" = "gravel" and so on.
+@export var surface_grip_table := {"asphalt": 1.0, "kerb": 0.9, "grass": 0.55, "gravel": 0.45}
+## Extra drag (× the tyre's load) while ploughing through a soft surface.
+@export var surface_drag_table := {"grass": 0.08, "gravel": 0.3}
+
+@export_group("Crashes")
+## Hits that change the car's speed by less than this (km/h) are ignored (cone taps).
+@export var impact_min_kmh := 10.0
+## Real crash structures and barriers stretch an impact over about 50 ms. We use that to
+## turn the speed lost into an estimated g-force, like the FIA's accident recorder.
+@export var impact_pulse_time := 0.05
+
+@export_group("Steering")
 ## Front wheels' maximum angle (degrees), from the car-handling design note.
 @export var max_steer_angle_deg := 18.0
-## At top speed, steering is reduced to this fraction (gamepad-friendly).
+## At 300 km/h, steering is reduced to this fraction (gamepad-friendly).
 @export var high_speed_steer_fraction := 0.25
-## Distance between front and rear axles (m).
-@export var wheelbase := 3.6
-## How hard the tires can push in total (any direction), as a multiple of the car's weight.
-## 1.7 = 1.7 g of grip when slow.
-@export var grip_coefficient := 1.7
-## Extra grip per (m/s)² from downforce. The SAME air that helps the brakes helps cornering.
-@export var grip_aero_gain := 1.2
-## How quickly sideways sliding is cancelled while there is grip to spare (per second).
-@export var side_grip_rate := 12.0
-## How quickly the car's rotation follows the steering (per second). Lower = smoother.
-@export var yaw_response := 5.0
 ## How fast the steering moves towards where you're pushing (full lock per second).
 ## A key press is instant (0 → 1); a real steering wheel takes time to turn. 3.0 means
 ## centre to full lock in about 0.33 s.
 @export var steer_speed := 3.0
 ## How fast the steering returns to centre when you let go (per second).
 @export var steer_return_speed := 5.0
-## Moment of inertia around the vertical axis (kg·m²): how hard it is to start or stop
-## the car spinning. For an 800 kg box 2.0 × 5.5 m: 800 × (2.0² + 5.5²) / 12 ≈ 2300.
-@export var yaw_inertia := 2300.0
-## Twist (N·m) that swings the rear out when you brake hard mid-corner. Braking moves the
-## weight onto the front tires, so the light rear tires lose grip first.
-@export var brake_oversteer_torque := 6000.0
 
 # Live values, read by the debug overlay (and later by the HUD, sound and AI).
 var throttle_input := 0.0
@@ -111,32 +158,45 @@ var forward_speed := 0.0  # m/s along the car's nose; negative when reversing
 var longitudinal_g := 0.0
 ## 0..1: how strong the current brake jolt is (0 = calm).
 var jolt := 0.0
-## Share (0..1) of the tires' grip used by braking and by cornering right now.
-var grip_used_braking := 0.0
-var grip_used_cornering := 0.0
 ## Angle between where the car points and where it's actually going (degrees).
 ## Near 0 = gripping. Large = sliding sideways (a skid).
 var slip_angle_deg := 0.0
+## Downforce right now (N), and the share of it on the front axle.
+var downforce := 0.0
+var aero_front_share := 0.42
+## 0..1: how hard the car is shaking right now, from ALL causes: a brake stamp (jolt),
+## skidding tyres, or a crash. Drives the body shudder, camera shake and rumble.
+var shake := 0.0
+## 0..1: shake coming from skidding / locked tyres.
+var tyre_shake := 0.0
+## The last crash: speed lost (km/h), estimated peak g, and seconds since it happened.
+var impact_kmh := 0.0
+var impact_g := 0.0
+var time_since_impact := 99.0
 
 var _start_transform: Transform3D
 var _reset_requested := false
 var _previous_forward_speed := 0.0
 var _brake_from_keyboard := false
-var _grip_budget := 1.0          # total tire force available (N)
-var _brake_force_used := 0.0     # braking force applied this tick (N)
-var _side_grip_available := 1.0  # what's left of the budget for cornering (N)
+var _brake_force_asked := 0.0  # total braking force asked of the tyres this tick (N)
 var _previous_brake_g := 0.0
-var _pitch := 0.0
 var _shudder_time := 0.0
+var _impact_shake := 0.0
+var _impact_speed_lost := 0.0  # m/s, summed over the last few ticks of a crash
+var _previous_velocity := Vector3.ZERO
 
 @onready var _visual: Node3D = $Visual
 @onready var _visual_rest_position: Vector3 = _visual.position
+## The four wheels, front-left, front-right, rear-left, rear-right.
+@onready var wheels: Array[Wheel] = [$Wheels/WheelFL, $Wheels/WheelFR, $Wheels/WheelRL, $Wheels/WheelRR]
+@onready var _skid_marks: SkidMarks = $SkidMarks
 
 
 func _ready() -> void:
 	# Remember where the car started, so the reset key can bring it back here.
 	_start_transform = global_transform
-	print("Car ready: mass %.0f kg, centre of mass %s m" % [mass, center_of_mass])
+	print("Car ready: mass %.0f kg, centre of mass %s m, %d wheels" % [
+		mass, center_of_mass, wheels.size()])
 
 
 func _input(event: InputEvent) -> void:
@@ -153,22 +213,16 @@ func _physics_process(delta: float) -> void:
 	if global_position.y < FALL_RESET_HEIGHT:
 		_reset_requested = true  # fell off the edge of the world
 
-	# The car's own directions, in world space. Godot's "forward" is -Z.
 	var forward := -global_basis.z
-	var right := global_basis.x
 	forward_speed = linear_velocity.dot(forward)
 	var speed := linear_velocity.length()
 
-	# The tires' total grip this tick. Faster = more downforce = more grip.
-	_grip_budget = grip_coefficient * mass * GRAVITY + grip_aero_gain * speed * speed
-
-	_apply_drive_and_brakes(forward, delta)
-	_share_grip()
-	_apply_resistance(speed)
-	_apply_side_grip(right, delta)
-	_apply_steering()
-	_update_slip_angle(right, speed)
+	_apply_aero(speed)
+	_drive_wheels(delta)
+	_update_skids()
+	_update_slip_angle(speed)
 	_update_jolt(delta)
+	_update_crash(delta)
 	_update_feel(delta)
 
 
@@ -194,106 +248,102 @@ func _read_input(delta: float) -> void:
 	steer_input = move_toward(steer_input, wanted_steer, rate * delta)
 
 
-func _apply_drive_and_brakes(forward: Vector3, delta: float) -> void:
-	# ENGINE: force = power ÷ speed, capped at max_drive_force.
-	# Slow = lots of force (strong acceleration); fast = little force (top speed).
-	if throttle_input > 0.0:
-		var drive := minf(max_drive_force, engine_power / maxf(absf(forward_speed), 1.0))
-		apply_central_force(forward * drive * throttle_input)
+func _apply_aero(speed: float) -> void:
+	# DOWNFORCE: the wings and floor turn the airflow into a push DOWN, which presses the
+	# tyres into the road (more load = more grip). It grows with speed squared.
+	downforce = 0.5 * air_density * speed * speed * downforce_area
+	# Nose dive (mm): how much more the front springs are squashed than the rear ones.
+	# It moves the downforce forward (braking) or backward (accelerating).
+	var front_squash := (wheels[0].compression + wheels[1].compression) * 0.5
+	var rear_squash := (wheels[2].compression + wheels[3].compression) * 0.5
+	var dive_mm := (front_squash - rear_squash) * 1000.0
+	var shift := clampf(aero_pitch_sensitivity * dive_mm, -aero_max_shift, aero_max_shift)
+	aero_front_share = aero_balance_front + shift
+	var down := -global_basis.y
+	var front_axle := global_basis * Vector3(0, 0.3, -1.8)
+	var rear_axle := global_basis * Vector3(0, 0.3, 1.8)
+	apply_force(down * downforce * aero_front_share, front_axle)
+	apply_force(down * downforce * (1.0 - aero_front_share), rear_axle)
 
-	# BRAKES: push against the direction of travel, but never so hard that the car
-	# would start going backwards within this one physics step.
-	_brake_force_used = 0.0
-	if brake_input > 0.0:
-		if forward_speed > 0.5:
-			# Faster = stronger brakes (the downforce effect described at brake_aero_gain).
-			var available := brake_force + brake_aero_gain * forward_speed * forward_speed
-			var stop_force := forward_speed * mass / delta  # force that stops us exactly
-			_brake_force_used = minf(minf(available * brake_input, _grip_budget), stop_force)
-			apply_central_force(-forward * _brake_force_used)
-		elif throttle_input == 0.0 and forward_speed > -max_reverse_kmh / 3.6:
-			# Nearly stopped and still holding brake: reverse, up to max_reverse_kmh.
-			apply_central_force(-forward * reverse_force * brake_input)
-
-
-func _share_grip() -> void:
-	# FRICTION CIRCLE: a tire has ONE grip budget, shared between braking and turning.
-	# Think of it as a circle: braking uses the "up-down" part, cornering the "sideways"
-	# part, and together they can't go outside the circle (Pythagoras):
-	#     braking² + cornering² ≤ budget²
-	# So brake hard and there is little grip left to turn with: the car slides wide.
-	var left_squared := _grip_budget * _grip_budget - _brake_force_used * _brake_force_used
-	_side_grip_available = sqrt(maxf(left_squared, 0.0))
-	grip_used_braking = _brake_force_used / _grip_budget
+	# DRAG + rolling resistance: hold the car back, against its direction of travel.
+	if speed > 0.01:
+		var drag := drag_coefficient * speed * speed
+		apply_central_force(-linear_velocity / speed * (drag + rolling_resistance))
 
 
-func _apply_resistance(speed: float) -> void:
-	if speed < 0.01:
-		return
-	var direction := linear_velocity / speed
-	# Air drag grows with speed SQUARED: twice as fast = four times the drag.
-	var drag := drag_coefficient * speed * speed
-	apply_central_force(-direction * (drag + rolling_resistance))
-
-
-func _apply_side_grip(right: Vector3, delta: float) -> void:
-	# A box on ice would keep sliding sideways forever. Real tires resist that.
-	# Here we fake tires: cancel the sideways speed, but only up to what the grip allows.
-	var side_speed := linear_velocity.dot(right)
-	var wanted := -side_speed * mass * side_grip_rate
-	# Even the full sideways speed can be cancelled within one step, no more:
-	wanted = clampf(wanted, -absf(side_speed) * mass / delta, absf(side_speed) * mass / delta)
-	# Only the grip the brakes left over (see _share_grip) can hold the car sideways.
-	var side_force := clampf(wanted, -_side_grip_available, _side_grip_available)
-	apply_central_force(right * side_force)
-	grip_used_cornering = absf(side_force) / _grip_budget
-
-
-func _apply_steering() -> void:
-	# 1. How far are the front wheels turned? Less at high speed (speed-sensitive steering).
+func _drive_wheels(delta: float) -> void:
+	# 1. STEERING: how far the front wheels turn. Less at high speed.
 	var speed_kmh := absf(forward_speed) * 3.6
 	var fraction := lerpf(1.0, high_speed_steer_fraction, clampf(speed_kmh / 300.0, 0.0, 1.0))
 	var steer_angle := deg_to_rad(max_steer_angle_deg) * steer_input * fraction
 
-	# 2. "Bicycle model": a car with this steering angle and speed turns at
-	#    yaw rate = speed × tan(angle) ÷ wheelbase. Standing still = no turning.
-	var wanted_yaw_rate := forward_speed * tan(steer_angle) / wheelbase
+	# 2. ENGINE: force = power ÷ speed, capped. Split equally over the two rear wheels.
+	var drive_force := 0.0
+	if throttle_input > 0.0:
+		drive_force = minf(max_drive_force, engine_power / maxf(absf(forward_speed), 1.0)) * throttle_input
 
-	# 3. The tires can't turn the car harder than the grip LEFT OVER after braking:
-	#    sideways force = mass × speed × yaw rate must stay under _side_grip_available.
-	var max_yaw_rate := _side_grip_available / (mass * maxf(absf(forward_speed), 1.0))
-	wanted_yaw_rate = clampf(wanted_yaw_rate, -max_yaw_rate, max_yaw_rate)
+	# 3. BRAKES, or REVERSE when (nearly) stopped and still holding brake.
+	_brake_force_asked = 0.0
+	if brake_input > 0.0:
+		if forward_speed > 0.5:
+			_brake_force_asked = (brake_force + brake_aero_gain * forward_speed * forward_speed) * brake_input
+		elif throttle_input == 0.0 and forward_speed > -max_reverse_kmh / 3.6:
+			drive_force = -reverse_force * brake_input
 
-	# 4. Positive rotation around +Y turns LEFT in Godot, but positive steer means RIGHT,
-	#    hence the minus sign. Twist (torque) the car towards the wanted rotation speed.
-	#    The less grip is left for turning, the weaker the tires can hold the car straight.
-	var grip_left := _side_grip_available / _grip_budget
-	var yaw_error := -wanted_yaw_rate - angular_velocity.y
-	apply_torque(Vector3.UP * yaw_error * yaw_inertia * yaw_response * grip_left)
+	# Lifting off (no throttle, no brake) slows the rear wheels a little: engine braking.
+	var rear_engine_braking := 0.0
+	if throttle_input == 0.0 and brake_input == 0.0 and forward_speed > 5.0:
+		rear_engine_braking = engine_braking_force * clampf(forward_speed / 30.0, 0.0, 1.0)
 
-	# 5. Rear steps out: if the brakes leave LESS grip than the turn the car is already
-	#    making needs, the tail swings outwards (the car rotates further INTO the corner).
-	#    Sideways force the current turn needs = mass × speed × yaw rate (centripetal).
-	#    A light brake in a gentle curve leaves enough grip, so nothing happens.
-	if brake_input > 0.0 and forward_speed > 5.0:
-		var turn_need := mass * absf(forward_speed * angular_velocity.y)
-		var excess := clampf((turn_need - _side_grip_available) / _grip_budget, 0.0, 1.0)
-		# Twist the same way the car is already turning (yaw rate sign).
-		var spin := brake_oversteer_torque * excess * brake_input  # harder brake = bigger swing
-		apply_torque(Vector3.UP * signf(angular_velocity.y) * spin)
+	# 4. Anti-roll bars: push down on the more-squashed side, up on the other.
+	var front_roll := (wheels[0].compression - wheels[1].compression) * anti_roll_front
+	var rear_roll := (wheels[2].compression - wheels[3].compression) * anti_roll_rear
+	wheels[0].anti_roll_load = front_roll
+	wheels[1].anti_roll_load = -front_roll
+	wheels[2].anti_roll_load = rear_roll
+	wheels[3].anti_roll_load = -rear_roll
+
+	# 5. Hand each wheel its torque (force × wheel radius) and let it work.
+	for wheel in wheels:
+		var share_of_brakes := brake_bias_front if wheel.is_front else 1.0 - brake_bias_front
+		var brake_torque := _brake_force_asked * share_of_brakes * 0.5 * wheel.radius
+		if not wheel.is_front:
+			brake_torque += rear_engine_braking * 0.5 * wheel.radius
+		var drive_torque := drive_force * 0.5 * wheel.radius if wheel.is_driven else 0.0
+		wheel.steer_angle = steer_angle if wheel.is_front else 0.0
+		wheel.simulate(self, delta, drive_torque, brake_torque)
 
 
-func _update_slip_angle(right: Vector3, speed: float) -> void:
+func _update_skids() -> void:
+	# Skid marks behind every skidding tyre, and a shake from the worst one.
+	tyre_shake = 0.0
+	for i in wheels.size():
+		var wheel := wheels[i]
+		var intensity := wheel.slide_intensity if wheel.in_contact else 0.0
+		_skid_marks.update_wheel(i, wheel.contact_point, wheel.tyre_width, intensity)
+		tyre_shake = maxf(tyre_shake, intensity)
+
+
+## Grip and drag multipliers for a surface name (unknown names count as asphalt).
+func surface_grip(surface: String) -> float:
+	return surface_grip_table.get(surface, 1.0)
+
+
+func surface_drag(surface: String) -> float:
+	return surface_drag_table.get(surface, 0.0)
+
+
+func _update_slip_angle(speed: float) -> void:
 	# atan2(sideways speed, forward speed) = the angle between heading and travel.
 	if speed < 3.0:
 		slip_angle_deg = 0.0
 		return
-	slip_angle_deg = rad_to_deg(atan2(linear_velocity.dot(right), absf(forward_speed)))
+	slip_angle_deg = rad_to_deg(atan2(linear_velocity.dot(global_basis.x), absf(forward_speed)))
 
 
 func _update_jolt(delta: float) -> void:
 	# How fast did the braking force rise since the last tick? (g per second)
-	var brake_g := _brake_force_used / (mass * GRAVITY)
+	var brake_g := _brake_force_asked / (mass * GRAVITY)
 	var rise_rate := (brake_g - _previous_brake_g) / delta
 	_previous_brake_g = brake_g
 
@@ -304,33 +354,54 @@ func _update_jolt(delta: float) -> void:
 	jolt = maxf(move_toward(jolt, 0.0, jolt_decay * delta), how_sudden * how_strong)
 
 
+func _update_crash(delta: float) -> void:
+	# How much did the velocity change since the last tick? Our own tyres and brakes can
+	# never change it by more than about 6 g, so anything beyond 8 g WHILE the body is
+	# touching something (a wall, a barrier, another car) is an impact.
+	var change := (linear_velocity - _previous_velocity).length()
+	_previous_velocity = linear_velocity
+	if get_contact_count() > 0:
+		_impact_speed_lost += maxf(change - 8.0 * GRAVITY * delta, 0.0)
+
+	time_since_impact += delta
+	_impact_shake = move_toward(_impact_shake, 0.0, 1.5 * delta)
+	# A crash is spread over a few ticks, so sum them and let the sum fade (80 ms).
+	_impact_speed_lost *= exp(-delta / 0.08)
+	var kmh := _impact_speed_lost * 3.6
+	if kmh >= impact_min_kmh and (time_since_impact > 0.5 or kmh > impact_kmh):
+		if time_since_impact > 0.5:
+			impact_kmh = 0.0
+		impact_kmh = maxf(impact_kmh, kmh)
+		impact_g = impact_kmh / 3.6 / impact_pulse_time / GRAVITY
+		time_since_impact = 0.0
+		_impact_shake = maxf(_impact_shake, clampf(impact_g / 40.0, 0.3, 1.0))
+
+
 func _update_feel(delta: float) -> void:
 	# 1. Measure acceleration: change in speed ÷ time, smoothed so it doesn't flicker.
 	var raw_g := (forward_speed - _previous_forward_speed) / delta / GRAVITY
 	_previous_forward_speed = forward_speed
 	longitudinal_g = lerpf(longitudinal_g, raw_g, 1.0 - exp(-10.0 * delta))
 
-	# 2. Fake nose dive / squat: tip only the VISUAL body, not the physics box.
-	#    Rotating around X by a negative angle points the nose (-Z) down.
-	#    Phase 2's real suspension makes this happen by itself.
-	var wanted_pitch := deg_to_rad(clampf(longitudinal_g * pitch_per_g_deg, -3.0, 3.0))
-	_pitch = lerpf(_pitch, wanted_pitch, 1.0 - exp(-12.0 * delta))
-
-	# 3. Shudder: a quick, uneven shake of the visible body after a brake stamp.
+	# 2. Shudder: a quick, uneven shake of the visible body after a brake stamp.
 	#    Squaring the jolt keeps small jolts tiny and big ones strong.
 	#    Mixing sine waves of unrelated speeds looks random but is smooth.
+	#    (The nose dive and body roll are real now: they come from the suspension.)
+	# All the shake sources together; the biggest one wins.
+	shake = maxf(maxf(jolt, tyre_shake * 0.55), _impact_shake)
 	_shudder_time += delta
-	var s := jolt * jolt
+	var s := shake * shake
 	var t := _shudder_time
 	_visual.position = _visual_rest_position + Vector3(
 		sin(t * 97.0) * 0.6, sin(t * 131.0 + 0.7), 0.0) * shudder_offset * s
 	var angle := deg_to_rad(shudder_angle_deg) * s
-	_visual.rotation.x = _pitch + sin(t * 113.0 + 2.1) * angle * 0.5
+	_visual.rotation.x = sin(t * 113.0 + 2.1) * angle * 0.5
 	_visual.rotation.z = sin(t * 83.0 + 1.1) * angle
 
-	# 4. Rumble the gamepad only during a jolt (does nothing on keyboard).
-	if jolt > 0.05:
-		Input.start_joy_vibration(0, jolt * 0.6, jolt, 0.1)
+	# 3. Rumble the gamepad: the heavy motor for skids and crashes, the light (buzzy) one
+	#    for brake stamps and lock-ups. Does nothing on keyboard.
+	if shake > 0.05:
+		Input.start_joy_vibration(0, maxf(jolt, tyre_shake) * 0.8, maxf(_impact_shake, tyre_shake * 0.6), 0.1)
 
 
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
@@ -345,6 +416,10 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		longitudinal_g = 0.0
 		_previous_brake_g = 0.0
 		jolt = 0.0
+		_impact_speed_lost = 0.0
+		_previous_velocity = Vector3.ZERO
+		for wheel in wheels:
+			wheel.reset()
 		# Physics interpolation would otherwise draw the car sliding to the start.
 		call_deferred("reset_physics_interpolation")
 		car_reset.emit.call_deferred()
