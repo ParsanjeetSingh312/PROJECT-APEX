@@ -2,38 +2,36 @@
 
 Put your screenshots in the folder named for each topic. You can also paste them straight into the chat with Claude. These images are **only for inspiration and are never shipped** in the game. We study the mood, shapes and colours, then make our own.
 
+🔒 **This folder stays on your laptop.** Everything in `reference/` except this checklist is in `.gitignore`, because the images are other people's photos and the repo is public. Share them with your teammate directly (Discord, Drive), not through Git.
+
 Name the files so they describe what they show, for example `car/side-profile-low-nose.jpg` or `miami/golden-hour-palms.png`.
+
+## Received
+✅ **`F1_Miami_Visual_Reference_Board.pdf`** (2026-12-06): car, Miami, cameras, HUD, sound and final direction. Its decisions are written into the GDD's *Direction* section and decision D-006.
 
 ## Needed now (before Phase 3 and Phase 5)
 
 ### `car/`: the car design
-- [ ] Front 3/4 view (the "hero" angle)
-- [ ] Side profile
-- [ ] Top view
-- [ ] Rear 3/4 view
-- [ ] Close-ups: nose and front wing, sidepods, rear wing, halo, floor edge
-- [ ] Cockpit / steering wheel (for the cockpit camera)
-- [ ] Wheels and tires: rim style, sidewall look, wheel covers
-- [ ] Livery and colour ideas: colours, patterns, a vibe ("clean white and teal", "aggressive black and gold")
-- [ ] **Answer in chat:** current hybrid-era car (2022+ shape) or an older era (V10, narrow, tall rear wing)?
+- [x] Front 3/4, side profile, top and rear 3/4 views
+- [x] Close-ups: nose and front wing, sidepods and floor, halo
+- [x] Cockpit and steering wheel
+- [x] Wheels, tires, brake ducts
+- [x] Livery and colour ideas: midnight black, electric turquoise, silver
+- [x] Era: 2022+ ground-effect
 
 ### `miami/`: first circuit aesthetic
-- [ ] Overall mood and time of day (midday sun? golden hour? sunset?)
-- [ ] Colour palette (pastels? turquoise and pink? warm orange?)
-- [ ] Track surface, kerbs and barriers
-- [ ] Trackside environment: palms, beach, marina, buildings, grandstands
-- [ ] Signage and graphic style (we'll invent our own brands in this style)
-- [ ] **Optional:** a rough sketch of a track layout you'd like (even a photo of a paper doodle)
+- [x] Overall mood and time of day: golden hour, neon-pink sunset
+- [x] Colour palette: turquoise, orange, warm gold, pink
+- [x] Track surface, kerbs and barriers
+- [x] Trackside environment: palms, marina, skyline, Art Deco, grandstands
+- [x] Signage and graphic style
+- [ ] **Optional:** a rough sketch of a track layout you'd like (even a photo of a paper doodle). Otherwise we design it together in P3.1.
 
-### `cameras/`: how you like to see the car
-- [ ] Screenshots of chase, T-cam, cockpit or nose views you like, from any game or broadcast
-
-### `ui/`: HUD and menu style
-- [ ] HUDs you like (speed, gear, shift lights, timing), and menu styles
-
-### `sound/`: audio references (links are fine)
-- [ ] Videos of engine sounds you love, onboard or trackside (reference only; we make our own)
-- [ ] Music mood for Miami (genres, tempo, example artists)
+### `cameras/`, `ui/`, `sound/`
+- [x] Chase, T-cam and cockpit views
+- [x] HUD and menu style
+- [x] Engine sound direction (V6 hybrid) and Miami music genres
+- [ ] **Optional:** links to 2–3 specific onboard videos whose engine sound you love (helps in Phase 6)
 
 ## Needed later
 - [ ] `las-vegas/`: neon, night life, luxury (before Phase 12)

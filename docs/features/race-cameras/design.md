@@ -9,7 +9,7 @@ Four ways to see the car. Each camera is tuned for a different player: chase is 
 2. **Chase:** sits behind and above the car and follows it with a critically damped spring: smooth, with no wobble or overshoot. It looks slightly ahead of the car in corners.
 3. **T-cam:** fixed on top of the airbox above the driver's head, with no lag. This is the "TV onboard" look.
 4. **Cockpit:** at the driver's eyes, with the halo and steering wheel visible. The head shifts a little with g-forces: forward under braking, sideways in corners.
-5. **Nose:** low on the nose, closest to the ground. It gives the strongest sense of speed.
+5. **Nose** *(optional extra; not on the team's reference board)*: low on the nose, closest to the ground. It gives the strongest sense of speed.
 6. FOV widens with speed in every camera.
 7. Shake from kerbs, bumps and collisions is driven by a "trauma" value that fades out, and shake strength is trauma squared. There is a small constant buzz above 250 km/h.
 8. Holding `look_back` shows the view behind the car; releasing it returns to the current camera.
@@ -41,3 +41,4 @@ Four ways to see the car. Each camera is tuned for a different player: chase is 
 
 ## History
 - 2026-12-06: designed.
+- 2026-12-06: the reference board picks chase (including a low variant), T-cam and cockpit as the core set; nose cam marked optional.

@@ -2,7 +2,7 @@
 
 *"Project Apex" is a working title. Rename it any time before release.*
 
-**Version:** 0.1 · **Updated:** 2026-12-06 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log) · [Architecture](ARCHITECTURE.md) · [Roadmap](ROADMAP.md)
+**Version:** 0.2 · **Updated:** 2026-12-06 · [Features](#feature-index) · [Decisions](#decisions) · [Change log](#change-log) · [Architecture](ARCHITECTURE.md) · [Roadmap](ROADMAP.md)
 
 ## Summary
 You drive a modern open-wheel formula car (the kind of car raced in F1) through three short, separate story campaigns. Each follows a different driver in a different city: sunny Miami, neon Las Vegas at night, and a cherry-blossom circuit in Japan inspired by Suzuka. From second to second the fun is in braking late, hitting the apex and managing grip at more than 300 km/h. The three stories never meet, but the drivers are all fighting for the same thing [ASSUMPTION: one seat in a top team]. A chapter ends when its race ends. The game is finished when all three stories are done, and Time Trial and Quick Race stay open for replaying.
@@ -65,8 +65,14 @@ brake → turn in → hit the apex → power out → faster lap / overtake → b
 `Boot → Main menu → Story (Chapter select → Cutscene → Race → Results → Cutscene) | Time Trial | Quick Race | Settings → Main menu`
 
 ## Direction
-- **Art:** realistic lighting and materials (PBR), with colour grading that gives each city its own mood. The car must be easy to read against every background.
-- **Audio:** the engine is the star of the soundtrack. Music is original and different for each city.
+*Source: the team's reference board (`reference/F1_Miami_Visual_Reference_Board.pdf`, kept local only). It shows other people's cars and branding: we take the mood, never the logos or liveries.*
+
+- **Overall:** realistic and cinematic. Realistic lighting and materials (PBR), with colour grading that gives each city its own mood. The car must be easy to read against every background.
+- **Car:** 2022+ ground-effect era: low, wide, aggressive. Livery colours are **midnight black, electric turquoise and silver**, finished in glossy carbon fibre with subtle metallic reflections. The livery *pattern* and sponsors are our own design, so it never reads as a real team's car (D-005, D-006).
+- **Miami:** golden hour with low, warm sun and long shadows; palms, marina, skyline and Art Deco buildings; a neon-pink sunset sky. **Turquoise run-off on dark asphalt, orange and white kerbs**, grandstands along the main straight. All signs and brands are invented.
+- **Cameras:** chase (normal and low), T-cam, and cockpit through the halo are the core set. The nose cam is an optional extra.
+- **HUD and menus:** minimal and futuristic. Dark background, white text, electric turquoise highlights, a big gear number, a minimal speed readout, RPM shift lights, live lap timing and a leaderboard.
+- **Audio:** the engine is the star of the soundtrack, in the style of a **V6 turbo hybrid**. Miami music is original electronic: tropical house, deep house, synthwave and Miami Vice-style retro electronic.
 - **Feel:** grip you can predict; kerbs you can feel through rumble and sound; a spin that comes from a mistake you understand, never at random.
 
 ## Decisions
@@ -78,9 +84,10 @@ brake → turn in → hit the apex → power out → faster lap / overtake → b
 | D-003 | 2026-12-06 | GDScript first; move speed-critical code to C++ GDExtension in Phase 10 | C++ from day one; C# | Learn one thing at a time, and use C++ only where profiling shows it's needed | car handling, AI |
 | D-004 | 2026-12-06 | Our own physics vehicle (RigidBody3D plus raycast wheels and a tire model), not Godot's VehicleBody3D | VehicleBody3D | VehicleBody3D's tire grip model is too simple for an F1 feel, and building our own teaches the physics | car handling |
 | D-005 | 2026-12-06 | Fictional circuits and teams, inspired by the cities. No "F1"/"Formula 1"/FIA marks, real teams, drivers or official layouts | Licensed content | Licences cost far beyond an indie budget, and original content is safe to publish ([scope](SCOPE-AND-PUBLISHING.md#legal-and-ip)) | all tracks, car, title |
+| D-006 | 2026-12-06 | Car based on the 2022+ ground-effect era, with V6 turbo hybrid sound; livery colours midnight black, electric turquoise and silver, with an original pattern | Classic V10 era; 2026-regulation car | Chosen on the team's reference board. Matches the existing physics numbers. The colours are close to one real team's, so the pattern must be clearly our own | car model, engine audio, car handling |
 
 ## Open questions
-- **Assumptions to confirm:** the shared cause of the three stories; audience and session length; Miami first (D-002); which car era to base design and sound on (current hybrid V6 or classic V10).
+- **Assumptions to confirm:** the shared cause of the three stories; audience and session length; Miami first (D-002).
 - **Risks:**
   - *Is the handling fun on a gamepad?* We find out at M1 by testing with assists on and off.
   - *Performance on Iris Xe:* graphics quality presets from Phase 7, measured every milestone.
@@ -88,4 +95,5 @@ brake → turn in → hit the apex → power out → faster lap / overtake → b
   - *Scope:* three tracks plus three stories is big for two beginners. M3 is the go/no-go checkpoint for the full plan.
 
 ## Change log
+**0.2 (2026-12-06):** Direction filled in from the team's reference board (car, Miami, cameras, HUD, audio); D-006 logged.
 **0.1 (2026-12-06):** first draft. Car handling, lap timing and race cameras designed; D-001 to D-005 logged.

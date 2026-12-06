@@ -65,8 +65,8 @@ How the car moves: a rigid body that rests on four raycast wheels. Each wheel ha
 
 ## Open questions
 - [ASSUMPTION] 240 Hz tick: measure the cost with 20 cars in Phase 9.
-- [ASSUMPTION] Which car era we copy the *feel* of: current hybrid V6 or classic V10. It changes revs and sound, not the method.
 - Tire load sensitivity (grip per kg falls as load rises) is left out of v1. Add it if high-speed grip feels too strong.
 
 ## History
 - 2026-12-06: designed. First proposal, with every number open to tuning.
+- 2026-12-06: car era settled as 2022+ ground-effect with V6 turbo hybrid (D-006). The existing numbers already fit, so nothing changed.

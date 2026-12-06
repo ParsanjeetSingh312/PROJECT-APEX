@@ -1,3 +1,8 @@
+# Reference images are other people's photos: keep them local, never push them
+# (the repo is public). Only the checklist is shared.
+reference/*
+!reference/README.md
+
 # Godot: editor cache and imported data (regenerated automatically)
 game/.godot/
 game/android/
