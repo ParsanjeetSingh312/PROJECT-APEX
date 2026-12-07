@@ -126,7 +126,7 @@ func simulate(car: Car, delta: float, drive_torque: float, brake_torque: float) 
 	_spin.rotation.x = _spin_angle
 
 	# 5. SMOKE while skidding on asphalt (gravel throws dust, which comes later).
-	var smoking := slide_intensity > 0.15 and surface == "asphalt"
+	var smoking := slide_intensity > 0.15 and surface in ["asphalt", "kerb", "runoff"]  # hard surfaces
 	_smoke.emitting = smoking
 	if smoking:
 		_smoke.amount_ratio = clampf(slide_intensity, 0.2, 1.0)

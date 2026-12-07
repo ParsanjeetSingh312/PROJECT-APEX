@@ -38,7 +38,7 @@ brake → turn in → hit the apex → power out → faster lap / overtake → b
 | Car handling | in progress | MVP | Raycast suspension, a tire model, engine, gearbox, brakes and aero on a RigidBody3D, tuned to F1-like numbers | [design](features/car-handling/design.md) |
 | Lap timing | designed | MVP | Start/finish line, 3 sectors, ordered checkpoints, track limits, best lap and best sectors | [design](features/lap-timing/design.md) |
 | Race cameras | designed | MVP | Chase, T-cam, cockpit and nose cameras with smoothing, FOV that widens with speed, and shake | [design](features/race-cameras/design.md) |
-| Miami circuit | idea | MVP | First original circuit, set in a Miami-style palm-beach summer | — |
+| Miami circuit | in progress | MVP | First original circuit, set in a Miami-style palm-beach summer | [design](features/miami-circuit/design.md) |
 | Car model | idea | MVP | Our own open-wheel car modelled in Blender: halo, wings, swappable livery, animated wheels | — |
 | Engine audio | idea | MVP | Engine sound layered by RPM and throttle, plus tires, wind, kerbs and gear shifts | — |
 | Track look and VFX | idea | MVP | Lighting presets per city, track materials, tire smoke, sparks, heat haze | — |

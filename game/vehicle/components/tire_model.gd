@@ -9,8 +9,9 @@ class_name TireModel
 ## - C: the shape. Above 1 the curve goes up, peaks, then FALLS again.
 ##
 ## That fall is the important part: a tyre slid past its peak grips LESS, so a slide
-## feeds itself and the car snaps. Our numbers (B 17, C 1.4) peak at about 7° of slip
-## angle, and a tyre sliding fully sideways keeps about 84 % of its peak grip.
+## feeds itself and the car snaps. Our numbers (B 20, C 1.3) peak at about 7.5° of slip
+## angle, and a tyre sliding fully sideways keeps about 91 % of its peak grip: enough
+## fall to feel the limit, gentle enough to catch a slide.
 ## A locked wheel (slip 1.0) keeps about 77 %.
 
 

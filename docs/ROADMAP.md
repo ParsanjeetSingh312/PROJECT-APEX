@@ -181,9 +181,9 @@ Phases 5–7 can overlap: the Art & Audio person models the car and records soun
 - **Signals:** Godot's "something happened" messages, for example `lap_completed`.
 
 **Tasks**
-- [ ] **P3.1** Sketch an original layout on paper (about 4.5–5.5 km, 15–19 corners); write the Miami circuit design note together.
-- [ ] **P3.2** Track centreline spline and generated road mesh, about 12–15 m wide.
-- [ ] **P3.3** Kerbs, run-off areas and barriers (`StaticBody3D`); surface types with different grip.
+- [x] **P3.1** Sketch an original layout on paper (about 4.5–5.5 km, 15–19 corners); write the Miami circuit design note together.
+- [x] **P3.2** Track centreline spline and generated road mesh, about 12–15 m wide.
+- [x] **P3.3** Kerbs, run-off areas and barriers (`StaticBody3D`); surface types with different grip.
 - [ ] **P3.4** Terrain3D surroundings: beach, grass and gentle slopes. TerraForge3D heightmap optional.
 - [ ] **P3.5** Start/finish line, sectors, checkpoints and the `LapTimer`.
 - [ ] **P3.6** Track-limit detection, invalid laps, and respawn on track.

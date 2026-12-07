@@ -78,9 +78,10 @@ const FALL_RESET_HEIGHT := -20.0
 ## Peak grip as a multiple of the load on the tyre (μ). 1.7 = racing slick on dry asphalt.
 @export var tyre_grip := 1.7
 ## Magic Formula numbers for sideways grip: B = stiffness, C = shape.
-## B 17 / C 1.4 peak at about 7° of slip angle, then fall to about 84 %.
-@export var tyre_side_b := 17.0
-@export var tyre_side_c := 1.4
+## B 20 / C 1.3 peak at about 7.5° of slip angle, then fall gently to about 91 %, so a
+## slide grows slowly and can be caught (C 1.4 fell to 84 % and snapped into spins).
+@export var tyre_side_b := 20.0
+@export var tyre_side_c := 1.3
 ## Shape for forward/backward slip (locking and wheelspin): a locked tyre keeps ~77 %.
 @export var tyre_forward_c := 1.5
 ## Below this speed (m/s) the slip maths would divide by almost zero, so we floor it.
@@ -93,7 +94,7 @@ const FALL_RESET_HEIGHT := -20.0
 @export var tyre_reference_load := 2500.0
 ## F1 rear tyres are much wider (405 mm vs 305 mm): a bit more grip, and they build it
 ## up at a smaller slip angle (stiffer). Both keep the rear planted.
-@export var rear_grip_factor := 1.05
+@export var rear_grip_factor := 1.10
 @export var rear_stiffness_factor := 1.2
 
 @export_group("Suspension")
@@ -126,7 +127,8 @@ const FALL_RESET_HEIGHT := -20.0
 @export_group("Surfaces")
 ## Grip of each surface compared with asphalt (from the car-handling design note).
 ## A collider gets a surface by giving it the metadata "surface" = "gravel" and so on.
-@export var surface_grip_table := {"asphalt": 1.0, "kerb": 0.9, "grass": 0.55, "gravel": 0.45}
+## "runoff" is the painted (turquoise) asphalt beside the track: a little slippery.
+@export var surface_grip_table := {"asphalt": 1.0, "kerb": 0.9, "runoff": 0.85, "grass": 0.55, "gravel": 0.45}
 ## Extra drag (× the tyre's load) while ploughing through a soft surface.
 @export var surface_drag_table := {"grass": 0.08, "gravel": 0.3}
 
@@ -148,6 +150,9 @@ const FALL_RESET_HEIGHT := -20.0
 @export var steer_speed := 3.0
 ## How fast the steering returns to centre when you let go (per second).
 @export var steer_return_speed := 5.0
+## Both speeds above shrink to this fraction at 300 km/h, so steering is calmer at speed.
+## 0.5 = centre to full lock takes about 0.67 s at 300 km/h instead of 0.33 s.
+@export var steer_speed_at_300 := 0.5
 ## KEYBOARD ONLY: a key is on or off, so holding it always asks for full steering. At
 ## speed that's far more than the tyres can use: the fronts wash out and the car runs
 ## straight on. So keys get less steering as speed rises. 0.4 = 40 % of the stick's range
@@ -258,9 +263,11 @@ func _read_input(delta: float) -> void:
 	# Returning towards centre (or crossing to the other side) uses the faster speed.
 	var returning := absf(wanted_steer) < absf(steer_input) or wanted_steer * steer_input < 0.0
 	var rate := steer_return_speed if returning else steer_speed
+	# At speed the wheel turns more slowly: a quick jab at 250 km/h would jerk the nose.
+	var rate_scale := lerpf(1.0, steer_speed_at_300, clampf(absf(forward_speed) * 3.6 / 300.0, 0.0, 1.0))
 	# move_toward steps the value towards the goal by at most rate × delta per tick,
 	# so steering glides instead of jumping.
-	steer_input = move_toward(steer_input, wanted_steer, rate * delta)
+	steer_input = move_toward(steer_input, wanted_steer, rate * rate_scale * delta)
 
 
 func _apply_aero(speed: float) -> void:

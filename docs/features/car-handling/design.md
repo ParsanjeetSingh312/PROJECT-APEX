@@ -1,6 +1,6 @@
 # Car handling
 
-**Status:** in progress · **Updated:** 2026-12-06 · [GDD](../../GDD.md)
+**Status:** in progress · **Updated:** 2026-12-07 · [GDD](../../GDD.md)
 
 How the car moves: a rigid body that rests on four raycast wheels. Each wheel has a spring, a damper and a tire model, and the car also gets an engine, a gearbox, brakes and aerodynamics. Every number has a real physical meaning, so tuning feels like engineering rather than guessing. It serves **Believable, not punishing** and **Speed you can feel**. The player should feel the car get *stickier* as speed rises (downforce), feel the front bite when they brake into a corner (weight transfer), and catch a slide they caused.
 
@@ -72,3 +72,4 @@ How the car moves: a rigid body that rests on four raycast wheels. Each wheel ha
 - 2026-12-06: car era settled as 2022+ ground-effect with V6 turbo hybrid (D-006). The existing numbers already fit, so nothing changed.
 - 2026-12-06: first Phase 2 build (P2.1, P2.3–P2.5): raycast springs and dampers, per-tyre Magic Formula with combined slip, traction control, downforce split by aero balance. Added after playtests showed a skid that only rotated: tyre load sensitivity 0.08 per 2 500 N, rear tyres 1.05 × grip and 1.2 × stiffness, anti-roll bars 75 000 / 25 000 N/m, aero balance moving forward 0.8 % per mm of nose dive (max 10 points), 1 800 N rear engine braking on lift-off, gravel 0.3 × load drag, impacts counted above 8 g while the body touches something (estimated with a 50 ms pulse).
 - 2026-12-07: keyboard steering fades from full at 100 km/h to 40 % at 300 km/h. Held keys were asking for full lock at speed, so the front ploughed and the brake-in-a-turn snap couldn't happen. At 0.4 the car corners at 3 g flat out and snaps (22°) when braked; 0.5 and above plough. Gamepad unchanged.
+- 2026-12-07: smoother turning after playtest. Steering moves at half speed at 300 km/h (centre to full lock in about 0.67 s instead of 0.33 s), so a key tap at speed no longer jerks the nose. Sideways tyre curve B 17 / C 1.4 became B 20 / C 1.3: same grip limit (about 7.5° of slip), but a sliding tyre keeps about 91 % grip instead of 84 %, so slides can be caught. Rear tyres 1.05 became 1.10 × grip.

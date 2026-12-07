@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://tracks/miami/miami_greybox.tscn" id="1_track"]
+[ext_resource type="PackedScene" path="res://vehicle/car.tscn" id="2_car"]
+[ext_resource type="Script" uid="uid://ciuyara3rx2cn" path="res://camera/chase_camera.gd" id="3_cam"]
+[ext_resource type="PackedScene" path="res://ui/telemetry/debug_overlay.tscn" id="4_overlay"]
+
+[node name="MainMiami" type="Node3D"]
+
+[node name="MiamiGreybox" parent="." instance=ExtResource("1_track")]
+
+[node name="Car" parent="." instance=ExtResource("2_car")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 12)
+
+[node name="ChaseCamera" type="Camera3D" parent="." node_paths=PackedStringArray("target")]
+physics_interpolation_mode = 2
+current = true
+fov = 70.0
+far = 3000.0
+script = ExtResource("3_cam")
+target = NodePath("../Car")
+
+[node name="DebugOverlay" parent="." node_paths=PackedStringArray("car") instance=ExtResource("4_overlay")]
+car = NodePath("../Car")

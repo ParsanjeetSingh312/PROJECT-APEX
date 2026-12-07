@@ -16,4 +16,6 @@ Headless test drives (Godot `--headless --fixed-fps 240 --script`), last run 202
 | Gravel at 150 km/h | 0.77 g average over 1 s | slows hard |
 | Wall at 311 km/h | impact detected, 310 km/h lost | detected |
 
+2026-12-07: the tyre curve, rear grip and steering speed changed (see design history); the numbers above are from before that change and need a rerun.
+
 The test scripts are kept outside the repo for now; moving them into `game/tests/` is part of the testing setup.
