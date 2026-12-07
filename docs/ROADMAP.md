@@ -1,6 +1,6 @@
 # Project Apex — Roadmap
 
-**Updated:** 2026-12-06 · [GDD](GDD.md) · [Architecture](ARCHITECTURE.md) · [Tools](TOOLS.md) · [Scope and publishing](SCOPE-AND-PUBLISHING.md)
+**Updated:** 2026-12-07 · [GDD](GDD.md) · [Architecture](ARCHITECTURE.md) · [Tools](TOOLS.md) · [Scope and publishing](SCOPE-AND-PUBLISHING.md)
 
 We build the game in **14 phases (0–13)**. Each phase ends with something you can **play**, and each one teaches a new set of game-dev skills. You don't need to know everything up front; every term is explained when you first need it.
 
@@ -146,7 +146,7 @@ Phases 5–7 can overlap: the Art & Audio person models the car and records soun
 
 **Tasks**
 - [x] **P2.1** Wheel component: a ray per corner with spring and damper forces. The car should sit and bounce like a real one.
-- [ ] **P2.2** `CarSpec` resource holding every number from the design note.
+- [ ] **P2.2** `CarSpec` resource holding every number from the design note, plus a **wing level** setting that trades downforce for drag (more grip in corners, less top speed). Each circuit gets its own baseline: low wing for long straights (Las Vegas), high wing for twisty sections (Japan). Rival teams later get their own `CarSpec`.
 - [x] **P2.3** Wheel rotation: wheels spin, and engine torque drives the rear wheels.
 - [x] **P2.4** Tire model v1, **forward grip** from slip ratio. See wheelspin and lockups happen.
 - [x] **P2.5** Tire model v2, **sideways grip** from slip angle, sharing one grip budget per tire (friction circle).
@@ -297,7 +297,8 @@ Phases 5–7 can overlap: the Art & Audio person models the car and records soun
 - [ ] **P8.3** Settings: graphics presets, resolution, control rebinding, volume sliders, assists.
 - [ ] **P8.4** Save best laps and settings.
 - [ ] **P8.5** Loading screen.
-- [ ] **P8.6** Export a Windows build; three friends play it; write down their feedback.
+- [ ] **P8.6** Setup screen: wing level, brake bias, anti-roll bars, springs and aero balance. Start from a baseline for each circuit, refine it on track, save it per track. Changing the balance shifts understeer and oversteer.
+- [ ] **P8.7** Export a Windows build; three friends play it; write down their feedback.
 
 **Skills:** `godot-ui-control`, `game-ui-ux`, `save-systems`, `input-systems`, `godot-export`.
 **Done when:** friends can play it without your help. **This is the go/no-go checkpoint:** review the scope before Phase 9.
@@ -324,7 +325,11 @@ Phases 5–7 can overlap: the Art & Audio person models the car and records soun
 - [ ] **P9.4** Difficulty levels (driver skill, not physics cheats).
 - [ ] **P9.5** Race manager: grid, start lights, positions, finish, results.
 - [ ] **P9.6** Tire compounds and wear; a basic pit stop.
-- [ ] **P9.7** Light damage: losing a front wing changes the aero.
+- [ ] **P9.7** Light damage: losing a front wing changes the aero. Wings and suspension can break; the driver's safety cell never does.
+- [ ] **P9.8** Rival teams with their own car character (their own `CarSpec`: for example more downforce but slower on the straights).
+- [ ] **P9.9** Rear-wing flap that opens on straights to cut drag, with our own name. This is the 2022-era system, not 2026 active aero (D-006).
+- [ ] **P9.10** The moment before the start: the crew leaves the grid, it goes quiet, then the lights.
+- [ ] **P9.11** Optional: brake and engine temperatures with a cooling setting (more cooling = more drag, too little = overheating).
 
 **Repos:** Recast ⚠️ (only through Godot's navigation, for the pit lane and paddock). **Skills:** `game-ai`, `ai-behavior-trees-utility-ai`, `physics-tuning`, `performance-optimization`.
 **Done when:** the AI races cleanly and a human can win on Medium.
@@ -365,6 +370,8 @@ Phases 5–7 can overlap: the Art & Audio person models the car and records soun
 - [ ] **P11.5** Cutscene pipeline.
 - [ ] **P11.6** Save story progress.
 - [ ] **P11.7** Miami chapters playable from start to finish.
+- [ ] **P11.8** Your crew as characters: a No. 1 mechanic and team members with their own story beats (injuries, time away from family). Our own invented people, never real ones (D-005).
+- [ ] **P11.9** Crash consequences: a crash in practice means the crew rebuilds the car overnight, and you may start the race on an older-spec part.
 
 **Repos:** Character animation (#7) 🟡, Recast ⚠️ (paddock walkers). **Skills:** `dialogue-systems`, `godot-animation`, `godot-resources`, `save-systems`, `game-ui-ux`.
 
