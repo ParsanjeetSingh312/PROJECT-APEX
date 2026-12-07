@@ -1,5 +1,6 @@
 # Usage: python tools/track_gen/miami_layout.py <out_dir> game/tracks/miami/miami_greybox.tscn
-# (out_dir gets a top-down preview, layout_line.npz and miami_layout.json with corner positions)
+# (out_dir gets a top-down preview and layout_line.npz; miami_layout.json with the corner positions
+#  is written to out_dir and beside the scene, where the tests in game/tests/ read it)
 # Generates the Miami greybox centreline: corner points with radii -> filleted polyline ->
 # heights (bridge crest, dip, banking raise) and tilt -> Curve3D control points.
 # Writes the track scene and a top-down preview.
@@ -14,28 +15,29 @@ SCENE = sys.argv[2]
 TARGET_LENGTH = 5400.0
 
 # Corner points in "sketch" units (x right, y down, like the drawing) and corner radius in metres.
-# Order = driving order. The lap starts on the F -> H1 edge (main straight).
+# Order = driving order. The lap starts on the T17 -> T1 edge (main straight).
+# Names match the turn numbers in docs/features/miami-circuit/design.md (a/b = two halves of one turn).
 CORNERS = [
-    ("T1", (136, 420), 60),    # T1: one steady right-hander (no tightening)
-    ("T4", (165, 72), 45),     # one 90 deg right at the end of the bridge straight
-    ("T7", (300, 72), 55),    # marina esses
-    ("T8", (345, 112), 55),
-    ("T9", (395, 66), 55),
-    ("T10", (445, 106), 55),
-    ("T11", (630, 80), 60),    # onto the back straight
-    ("T12", (640, 260), 450),  # fast kink on the back straight
-    ("H1", (640, 440), 17),    # hairpin
-    ("H2", (612, 440), 17),
-    ("C1", (560, 372), 18),    # chicane, raised kerbs
-    ("C2", (536, 362), 18),
-    ("C3", (558, 342), 18),
-    ("C4", (540, 328), 30),
-    ("S1", (545, 232), 55),    # banked stadium turn: first apex
-    ("S1b", (512, 192), 55),   # second apex
-    ("D1", (455, 195), 22),    # Art Deco streets
-    ("D2", (455, 330), 22),
-    ("D3", (400, 330), 22),
-    ("F", (400, 420), 35),     # final corner onto the main straight
+    ("T1", (136, 420), 60),    # one steady right-hander (no tightening)
+    ("T2", (165, 72), 45),     # one 90 deg right at the end of the bridge straight
+    ("T3", (300, 72), 55),     # marina esses T3-T6
+    ("T4", (345, 112), 55),
+    ("T5", (395, 66), 55),
+    ("T6", (445, 106), 55),
+    ("T7", (630, 80), 60),     # off-camber, onto the back straight
+    ("T8", (640, 260), 450),   # fast kink on the back straight
+    ("T9a", (640, 440), 17),   # hairpin
+    ("T9b", (612, 440), 17),
+    ("T10a", (560, 372), 18),  # chicane T10-T11, raised kerbs
+    ("T10b", (536, 362), 18),
+    ("T11a", (558, 342), 18),
+    ("T11b", (540, 328), 30),
+    ("T12", (545, 232), 55),   # banked stadium turn: first apex
+    ("T13", (512, 192), 55),   # second apex
+    ("T14", (455, 195), 22),   # Art Deco streets
+    ("T15", (455, 330), 22),
+    ("T16", (400, 330), 22),
+    ("T17", (400, 420), 35),   # final corner onto the main straight
 ]
 START_SKETCH = (330, 420)
 
@@ -137,8 +139,8 @@ print(f"tightest radius {radius.min():.1f} m at s = {s[np.argmin(radius)]:.0f}")
 BASE = 0.0
 crest_h = 4.5
 rise_start = anchors["T1"] + 110
-crest_s = anchors["T4"] - 330
-dip_s = anchors["T4"] - 160            # bottom of the descent, under the overpass
+crest_s = anchors["T2"] - 330
+dip_s = anchors["T2"] - 160           # bottom of the descent, under the overpass
 h_bridge = np.where(
     (s >= rise_start) & (s <= crest_s),
     crest_h * (0.5 - 0.5 * np.cos(np.pi * (s - rise_start) / (crest_s - rise_start))),
@@ -148,7 +150,7 @@ h_bridge = np.where(
     crest_h * (0.5 + 0.5 * np.cos(np.pi * (s - crest_s) / (dip_s - crest_s))),
     h_bridge)
 
-bank_a, bank_b = anchors["S1"] - 90, anchors["S1b"] + 90
+bank_a, bank_b = anchors["T12"] - 90, anchors["T13"] + 90
 bank_deg = 10.0
 bank_w = bump(s, bank_a, bank_b, 50)
 bank_raise = (7.0 + 1.5) * math.sin(math.radians(bank_deg)) + 0.25
@@ -159,8 +161,8 @@ height = BASE + h_bridge + bank_raise * bank_w
 # so the tilt has the same sign as the curvature.
 turn_sign = np.sign(np.mean(curv[(s > bank_a) & (s < bank_b)]))
 tilt = turn_sign * math.radians(bank_deg) * bank_w
-oc_w = bump(s, anchors["T11"] - 50, anchors["T11"] + 50, 90)
-oc_sign = np.sign(np.mean(curv[(s > anchors["T11"] - 30) & (s < anchors["T11"] + 30)]))
+oc_w = bump(s, anchors["T7"] - 50, anchors["T7"] + 50, 90)
+oc_sign = np.sign(np.mean(curv[(s > anchors["T7"] - 30) & (s < anchors["T7"] + 30)]))
 tilt = tilt - oc_sign * math.radians(4.0) * oc_w
 height = height + ((7.0 + 1.5) * math.sin(math.radians(4.0)) + 0.2) * oc_w
 print(f"stadium turn sign {turn_sign:+.0f} (tilt {np.degrees(tilt.min()):.1f}..{np.degrees(tilt.max()):.1f} deg)")
@@ -195,15 +197,15 @@ def rng(a, b):
     return (round(a, 1), round(b, 1))
 
 sections = {
-    "wall_ranges": [rng(rise_start + 50, anchors["T4"] + 60),               # bridge + tight streets
-                    rng(anchors["D1"] - 50, anchors["F"] + 30)],              # Art Deco streets
+    "wall_ranges": [rng(rise_start + 50, anchors["T2"] + 60),               # bridge + T2
+                    rng(anchors["T14"] - 50, anchors["T17"] + 30)],           # Art Deco streets
     "gravel_left": [],
     "gravel_right": [],
-    "raised_kerb_ranges": [rng(anchors["C1"] - 30, anchors["C4"] + 30)],
+    "raised_kerb_ranges": [rng(anchors["T10a"] - 30, anchors["T11b"] + 30)],
     "overpasses": [round(dip_s, 1)],
 }
 # Gravel on the OUTSIDE of the hairpin, T1 and the stadium sweeper.
-for a, b in [(anchors["H1"] - 30, anchors["H2"] + 40), (anchors["T1"] - 70, anchors["T1"] + 70),
+for a, b in [(anchors["T9a"] - 30, anchors["T9b"] + 40), (anchors["T1"] - 70, anchors["T1"] + 70),
              (bank_a + 30, bank_b - 30)]:
     sign = np.sign(np.mean(curv[(s > a) & (s < b)]))
     # curv > 0 means the heading angle increases; in Godot's top view (x right, z down) that
@@ -215,6 +217,9 @@ np.savez(f"{OUT_DIR}/layout_line.npz", line=line, height=height, s=s, tilt=tilt,
 info = {"scale": k, "length": total, "anchors": anchors, "crest_s": crest_s, "dip_s": dip_s,
         "bank": [bank_a, bank_b], "rise_start": rise_start}
 json.dump(info, open(f"{OUT_DIR}/miami_layout.json", "w"), indent=1)
+# A copy beside the scene: the tests in game/tests/ read the corner positions from it.
+import os
+json.dump(info, open(os.path.join(os.path.dirname(SCENE), "miami_layout.json"), "w", newline="\n"), indent=1)
 
 # 6) Preview.
 import matplotlib

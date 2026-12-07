@@ -75,7 +75,9 @@ AI opponents and race rules (M4), story mode and the Miami story (M5), the Las V
 
 **What you can do today:** open `game/project.godot` and press Play. You drive the car around the 5.4 km Miami greybox: 17 turns, a bridge with a crest, an off-camber corner, a hairpin, a chicane with raised kerbs, a banked stadium turn and walled street corners. A crash test fires the car at the barriers at 250 km/h in 9 places and it never escapes.
 
-**Known issues:** the chicane's raised kerbs still lift the car a little. The car-handling test numbers predate the 2026-12-07 tyre change and need a rerun. The test scripts are not in the repo yet (they will move to `game/tests/`).
+**Tests:** four headless test scripts in `game/tests/` (car handling, keyboard steering, track crash test, track test lap). Run them all with `game/tests/run_all.ps1`.
+
+**Known issues:** after the 2026-12-07 smoother-turning change, braking hard mid-corner at 300 km/h no longer spins the car (2 car tests fail on purpose until the team decides: retune or change the target; see [car handling testing](features/car-handling/testing.md)). The chicane's raised kerbs still lift the car a little. The test lap's robot driver brakes too late for the T9 hairpin and runs into the gravel.
 
 ## 7. Implementation plan
 
@@ -117,7 +119,8 @@ The full plan, with every task explained, is in the [Roadmap](ROADMAP.md): 14 ph
 | `game/vehicle/effects/skid_marks.gd` | Skid marks (MultiMesh ring buffer) |
 | `game/tracks/_shared/track_builder.gd` | `@tool` node that builds road, kerbs, run-off, gravel, walls, guardrails, fence and posts from a `Path3D` |
 | `game/tracks/miami/miami_greybox.tscn` | **Generated** Miami track. Don't edit by hand: change `tools/track_gen/miami_layout.py` and run it again |
-| `tools/track_gen/miami_layout.py` | Miami layout generator (corner list → centreline, heights, banking → scene) |
+| `tools/track_gen/miami_layout.py` | Miami layout generator (corner list → centreline, heights, banking → scene, plus `miami_layout.json` with where each turn is) |
+| `game/tests/` | Headless tests: `car_handling_test`, `keyboard_steer_test`, `track_escape_test`, `track_lap_test`, and `run_all.ps1` |
 | `game/camera/chase_camera.gd`, `game/ui/telemetry/` | Chase camera, debug overlay |
 
 **Architecture rule:** data flows one way. Controller → car physics → telemetry → audio, VFX, camera and HUD. Physics never knows the HUD or sound exist, so the AI and the player drive the identical car. See [Architecture](ARCHITECTURE.md).

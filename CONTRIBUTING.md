@@ -31,6 +31,10 @@ Repo: https://github.com/ParsanjeetSingh312/PROJECT-APEX (public)
    [Environment]::SetEnvironmentVariable("GODOT", "C:\path\to\Godot_v4.7.2-stable_win64_console.exe", "User")
    ```
 6. Open `game/project.godot` in Godot once (the first open imports everything), then press **Play**. You should be driving on the Miami track.
+   Check that everything works on your PC by running all the tests (about 5 minutes). Compare with the results in `docs/features/*/testing.md` (2 car checks fail on purpose right now; see the PRD's known issues):
+   ```powershell
+   & .\game\tests\run_all.ps1
+   ```
 7. Open Claude Code **in the `PROJECT-APEX` folder**. It reads [CLAUDE.md](CLAUDE.md) automatically, so it follows the same rules as the owner's Claude. A good first message:
    > Read docs/PRD.md and tell me where the project is and what I could work on.
 

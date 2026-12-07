@@ -36,9 +36,11 @@ Two beginners learning game development by building this game. You are a **tutor
 ```powershell
 & $env:GODOT --path .                                   # play the game
 & $env:GODOT --headless --path . --import               # after a fresh clone or new class_name
-& $env:GODOT --headless --path . --fixed-fps 240 --script res://tests/<test>.gd   # a headless test
+& .\tests\run_all.ps1                                   # all tests, with a summary
+& $env:GODOT --headless --path . --fixed-fps 240 --script res://tests/<test>.gd   # one headless test
 python ../tools/track_gen/miami_layout.py <out_dir> tracks/miami/miami_greybox.tscn   # regenerate the track
 ```
+Tests live in `game/tests/` (see the comment at the top of each). Run them after any physics or track change, and add a test for every new feature. The track tests read `tracks/miami/miami_layout.json`, written by the generator, so regenerate after changing corners.
 Godot exits 0 even after script errors: read the log for `SCRIPT ERROR` / `ERROR:`. In tests, `await process_frame` after `add_child` before using `@tool` builders. Windowed screenshot runs: `--fixed-fps 60`, then `get_viewport().get_texture().get_image().save_png(...)`.
 
 ## Docs checker
