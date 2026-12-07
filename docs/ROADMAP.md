@@ -86,7 +86,7 @@ Phases 5–7 can overlap: the Art & Audio person models the car and records soun
 
 **Tasks**
 - [x] **P0.1** Install Godot 4.7.x (the standard build, not .NET), Git with Git LFS, VS Code and Blender. See [Tools](TOOLS.md).
-- [x] **P0.2** Create a **private** GitHub repo; both of you clone it and run `git lfs install`; commit the `ProjectApex` folder.
+- [x] **P0.2** Create a GitHub repo (it is public; see [CONTRIBUTING](../CONTRIBUTING.md)); both of you clone it and run `git lfs install`; commit the `ProjectApex` folder.
 - [x] **P0.3** In Godot, create the project inside `ProjectApex/game/` with the **Forward+** renderer. Check that *Project Settings → Physics → 3D → Physics Engine* is **Jolt Physics** and set *Physics Ticks Per Second* to 240.
 - [ ] **P0.4** Godot tour: build a "hello 3D" scene with a floor, a cube, a sun (`DirectionalLight3D`), a `WorldEnvironment` and a camera. Run it.
 - [ ] **P0.5** First script: spin the cube using `delta` and show the FPS on screen. *Exercise:* move the cube with the arrow keys using an Input Map action.

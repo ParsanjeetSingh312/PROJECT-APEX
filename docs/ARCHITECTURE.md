@@ -2,7 +2,7 @@
 
 **Updated:** 2026-12-06 · [GDD](GDD.md) · [Roadmap](ROADMAP.md)
 
-> **Plan, no code yet.** This is the planned structure. Once code exists, this file is rewritten to describe the code as it really is.
+> **Mostly still a plan.** This is the planned structure. The code that exists so far is listed in the [PRD](PRD.md#8-how-its-built-as-of-today) and each feature's `implementation.md`. This file is rewritten once the race scene exists.
 
 ## 1. Stack
 | | |
