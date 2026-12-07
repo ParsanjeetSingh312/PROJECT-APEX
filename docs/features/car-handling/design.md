@@ -12,7 +12,7 @@ How the car moves: a rigid body that rests on four raycast wheels. Each wheel ha
 5. Engine torque comes from a torque curve that depends on RPM. It passes through the gear ratio, the final drive and the differential to the rear wheels, losing some to drivetrain efficiency. The rev limiter cuts torque at the limit.
 6. Downforce and drag grow with speed squared: `F = ½ · ρ · v² · (C·A)`. Downforce is split front/rear by aero balance and adds to the tire loads.
 7. Brake torque is split front/rear by brake bias. A locked wheel slides with less grip than its peak.
-8. Steering angle is reduced as speed rises when using a gamepad or keyboard (speed-sensitive steering). A wheel controller (later) gets the full angle.
+8. Steering angle is reduced as speed rises when using a gamepad or keyboard (speed-sensitive steering). A wheel controller (later) gets the full angle. Keys also lose steering input above 100 km/h, down to 40 % at 300 km/h, so a held key doesn't wash out the front tyres.
 9. Assists can each be switched on or off. Traction control (TC) limits rear slip ratio, ABS limits front and rear slip ratio, and steering assist limits front slip angle.
 10. Each surface sets a grip multiplier through a tag on its collider: asphalt, kerb, grass or gravel.
 11. All numbers live in one `CarSpec` resource (`.tres`). Code reads them and never hard-codes them.
@@ -71,3 +71,4 @@ How the car moves: a rigid body that rests on four raycast wheels. Each wheel ha
 - 2026-12-06: designed. First proposal, with every number open to tuning.
 - 2026-12-06: car era settled as 2022+ ground-effect with V6 turbo hybrid (D-006). The existing numbers already fit, so nothing changed.
 - 2026-12-06: first Phase 2 build (P2.1, P2.3–P2.5): raycast springs and dampers, per-tyre Magic Formula with combined slip, traction control, downforce split by aero balance. Added after playtests showed a skid that only rotated: tyre load sensitivity 0.08 per 2 500 N, rear tyres 1.05 × grip and 1.2 × stiffness, anti-roll bars 75 000 / 25 000 N/m, aero balance moving forward 0.8 % per mm of nose dive (max 10 points), 1 800 N rear engine braking on lift-off, gravel 0.3 × load drag, impacts counted above 8 g while the body touches something (estimated with a 50 ms pulse).
+- 2026-12-07: keyboard steering fades from full at 100 km/h to 40 % at 300 km/h. Held keys were asking for full lock at speed, so the front ploughed and the brake-in-a-turn snap couldn't happen. At 0.4 the car corners at 3 g flat out and snaps (22°) when braked; 0.5 and above plough. Gamepad unchanged.

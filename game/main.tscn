@@ -1,23 +1,22 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://nwwmruivshi2"]
 
 [ext_resource type="PackedScene" path="res://tracks/test_pad/test_pad.tscn" id="1_pad"]
 [ext_resource type="PackedScene" path="res://vehicle/car.tscn" id="2_car"]
-[ext_resource type="Script" path="res://camera/chase_camera.gd" id="3_cam"]
+[ext_resource type="Script" uid="uid://ciuyara3rx2cn" path="res://camera/chase_camera.gd" id="3_cam"]
 [ext_resource type="PackedScene" path="res://ui/telemetry/debug_overlay.tscn" id="4_overlay"]
 
-[node name="Main" type="Node3D"]
+[node name="Main" type="Node3D" unique_id=1291612735]
 
-[node name="TestPad" parent="." instance=ExtResource("1_pad")]
+[node name="TestPad" parent="." unique_id=193737111 instance=ExtResource("1_pad")]
 
-[node name="Car" parent="." instance=ExtResource("2_car")]
-position = Vector3(0, 0, 0)
+[node name="Car" parent="." unique_id=65908397 instance=ExtResource("2_car")]
 
-[node name="ChaseCamera" type="Camera3D" parent="." node_paths=PackedStringArray("target")]
+[node name="ChaseCamera" type="Camera3D" parent="." unique_id=1170272121 node_paths=PackedStringArray("target")]
 physics_interpolation_mode = 2
 current = true
 fov = 70.0
 script = ExtResource("3_cam")
 target = NodePath("../Car")
 
-[node name="DebugOverlay" parent="." node_paths=PackedStringArray("car") instance=ExtResource("4_overlay")]
+[node name="DebugOverlay" parent="." unique_id=1464240297 node_paths=PackedStringArray("car") instance=ExtResource("4_overlay")]
 car = NodePath("../Car")

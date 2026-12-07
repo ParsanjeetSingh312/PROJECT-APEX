@@ -148,6 +148,13 @@ const FALL_RESET_HEIGHT := -20.0
 @export var steer_speed := 3.0
 ## How fast the steering returns to centre when you let go (per second).
 @export var steer_return_speed := 5.0
+## KEYBOARD ONLY: a key is on or off, so holding it always asks for full steering. At
+## speed that's far more than the tyres can use: the fronts wash out and the car runs
+## straight on. So keys get less steering as speed rises. 0.4 = 40 % of the stick's range
+## at 300 km/h, enough to corner hard, or to snap the rear if you brake at the same time.
+@export var keyboard_steer_at_300 := 0.4
+## Below this speed (km/h) keys still get full steering.
+@export var keyboard_steer_fade_start_kmh := 100.0
 
 # Live values, read by the debug overlay (and later by the HUD, sound and AI).
 var throttle_input := 0.0
@@ -178,6 +185,7 @@ var _start_transform: Transform3D
 var _reset_requested := false
 var _previous_forward_speed := 0.0
 var _brake_from_keyboard := false
+var _steer_from_keyboard := false
 var _brake_force_asked := 0.0  # total braking force asked of the tyres this tick (N)
 var _previous_brake_g := 0.0
 var _shudder_time := 0.0
@@ -200,9 +208,12 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	# Remember WHICH device pressed brake last: a key (on/off) or a trigger (analog).
+	# Remember WHICH device pressed brake / steering last: a key (on/off) or an analog
+	# trigger or stick.
 	if event.is_action_pressed("brake"):
 		_brake_from_keyboard = event is InputEventKey
+	if event.is_action_pressed("steer_left") or event.is_action_pressed("steer_right"):
+		_steer_from_keyboard = event is InputEventKey
 
 
 func _physics_process(delta: float) -> void:
@@ -240,6 +251,10 @@ func _read_input(delta: float) -> void:
 
 	# get_axis returns -1 (full left) .. +1 (full right): where you WANT the steering.
 	var wanted_steer := Input.get_axis("steer_left", "steer_right")
+	if _steer_from_keyboard:
+		# Keys: full steering up to 100 km/h, fading to keyboard_steer_at_300 at 300 km/h.
+		var fade := inverse_lerp(keyboard_steer_fade_start_kmh, 300.0, absf(forward_speed) * 3.6)
+		wanted_steer *= lerpf(1.0, keyboard_steer_at_300, clampf(fade, 0.0, 1.0))
 	# Returning towards centre (or crossing to the other side) uses the faster speed.
 	var returning := absf(wanted_steer) < absf(steer_input) or wanted_steer * steer_input < 0.0
 	var rate := steer_return_speed if returning else steer_speed
